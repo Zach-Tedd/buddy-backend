@@ -130,8 +130,8 @@ and works during model outages.
    earned: full without hints, less with each hint, none if revealed.
 6. **Commands.** "hint"/"nisaidie", "repeat"/"rudia", "skip"/"ruka",
    "stop"/"acha". A short summary ends the session.
-7. **Log.** Each answered item is logged as a `practice` interaction:
-   item id, result and hints used (the learner's words only with consent).
+7. **Log.** Each attempt is saved to `quiz_attempts`: item, right or
+   wrong, credit and hints used (the learner's words only with consent).
 
 ### 5. Picture pipeline
 
@@ -192,7 +192,18 @@ Interactive docs at `/docs` when the server is running.
 | `organisations` | Schools; health check |
 | `devices` | `device_id` (text clients: any ID with `device_key_hash`; Buddy devices: lowercase MAC), `org_id`, `is_active`, `last_seen_at` |
 | `users` | Students (`role = student`) |
-| `interactions` | Every question and answer: transcript, language, subject, grade, strand, response, latency, model |
+| `interactions` | Every question and answer: language, subject, grade, strand, latency, model (question and answer text only with consent) |
+| `quiz_attempts` | Every practice attempt: item, right or wrong, credit, hints used |
+
+The full structure, including tables for features still to come
+(assignments, progress, pronunciation, textbook reading, career reports),
+is in [db/schema.sql](db/schema.sql). Changes go in `db/migrations/`, one
+SQL file per change, run in the Supabase SQL Editor and committed here.
+
+The database only accepts certain values (for example the subject
+`mathematics`, not `maths`). Buddy translates its own ids when saving, and
+`tests/test_db_rules.py` checks that every value the code writes is allowed
+by the rules in `db/schema.sql`.
 
 ---
 
