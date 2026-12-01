@@ -4,7 +4,10 @@
   "grade": 7,
   "strand_id": "1.0",
   "sub_strand_id": "1.3",
-  "title": "Fractions",
+  "title": {
+    "en": "Fractions",
+    "sw": "Sehemu"
+  },
   "review": {
     "status": "draft",
     "sw_status": "draft",

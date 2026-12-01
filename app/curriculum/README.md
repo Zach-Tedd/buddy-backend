@@ -25,6 +25,7 @@ when it was checked. Change it only when KICD revises the design.
 
 | Part | What it holds |
 |---|---|
+| `title` | Sub-strand title in `en` and `sw` |
 | `review` | `status`: `draft` → `teacher_reviewed` → `approved`; `sw_status`: `draft` → `native_reviewed` |
 | `concepts` | Short explanations Buddy speaks (≤ 80 words), a Kenyan example, and a check question |
 | `worked_examples` | Problems solved step by step |

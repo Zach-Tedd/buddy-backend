@@ -27,7 +27,7 @@ def test_science_map_is_the_2024_design():
 
 def test_load_sub_strand():
     fractions = curriculum.load_sub_strand(7, "maths", "1.3")
-    assert fractions["title"] == "Fractions"
+    assert fractions["title"]["en"] == "Fractions"
     assert curriculum.load_sub_strand(7, "maths", "9.9") is None
 
 

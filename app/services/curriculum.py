@@ -100,6 +100,8 @@ def validate_sub_strand(data: dict, curriculum: dict) -> list[str]:
         err("file", f"strand_id should be {strand['id']}")
     outcome_ids = {o["id"] for o in sub["outcomes"]}
 
+    bilingual("title", data.get("title"))
+
     review = data.get("review", {})
     if review.get("status") not in REVIEW_STATUSES:
         err("review", f"status must be one of {sorted(REVIEW_STATUSES)}")
@@ -254,3 +256,4 @@ def validate_all() -> dict[str, list[str]]:
                 if found:
                     problems[os.path.relpath(path, CURRICULUM_DIR)] = found
     return problems
+
