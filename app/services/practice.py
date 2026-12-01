@@ -243,6 +243,18 @@ def check(item: dict, response: str, lang: str = "en") -> tuple[str, str | None]
     return "wrong", None
 
 
+def question_text(item: dict, lang: str = "en") -> str:
+    """The question as shown on screen, with its options."""
+    text = _pick(item["prompt"], lang)
+    if item.get("type") == "choice":
+        text += " " + " ".join(f"{c['label']}: {_pick(c['text'], lang)}" for c in item["choices"])
+    return text
+
+
+def answer_text(item: dict, lang: str = "en") -> str:
+    return _answer_text(item, lang)
+
+
 def _answer_text(item: dict, lang: str) -> str:
     if item["type"] == "choice":
         c = next(c for c in item["choices"] if c["label"] == item["answer"])
