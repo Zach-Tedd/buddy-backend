@@ -2,6 +2,7 @@
 import re
 from datetime import datetime, timezone
 
+from config import STORE_TRANSCRIPTS
 from database import supabase
 from services.llm import MODEL
 
@@ -54,13 +55,16 @@ def log_interaction(
             "device_id": device["id"],
             "student_id": student_id,
             "org_id": device["org_id"],
-            "transcript": question,
+            # Learners' words are kept only once consent allows it. The
+            # columns get empty strings rather than NULL so older schemas
+            # with NOT NULL constraints keep accepting the row.
+            "transcript": question if STORE_TRANSCRIPTS else "",
             "language_detected": language,
             "interaction_type": "qa",
             "subject": subject,
             "grade": grade,
             "strand_id": strand_id,
-            "response_text": answer,
+            "response_text": answer if STORE_TRANSCRIPTS else "",
             "response_latency_ms": latency_ms,
             "ai_model": MODEL,
         }).execute()

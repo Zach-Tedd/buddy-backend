@@ -57,8 +57,9 @@ Shared by voice and text ([services/ai.py](app/services/ai.py)).
 3. **Strand detection.** The answer is scanned for the strand it names
    (`2.1`, `Mada 1.4.1`, `AI.2`, …) to tag the interaction and, for `/ask`,
    attach confirmed diagrams from the content files.
-4. **Logging.** Question, answer, language, subject, strand and latency are
-   written to `interactions`.
+4. **Logging.** Language, subject, strand and latency are written to
+   `interactions`. The question and answer text are stored only when
+   `STORE_TRANSCRIPTS` is on, which must wait for parental consent.
 
 Adding content needs no code: drop a JSON file in the subject folder and
 restart.
@@ -192,6 +193,7 @@ private networks. Check http://localhost:8000/health.
 | `STT_MODEL` | no | Default `whisper-large-v3-turbo` |
 | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | for production voice | Official Azure Speech text-to-speech |
 | `TTS_PROVIDER` | no | `azure` or `edge`; defaults to `azure` when a key is set, else `edge` (unofficial, development only) |
+| `STORE_TRANSCRIPTS` | no | Default off. Turn on only once parental consent covers storing learners' words |
 | `TTS_VOICE_EN`, `TTS_VOICE_SW` | no | Defaults `en-KE-AsiliaNeural`, `sw-KE-ZuriNeural` |
 | `DEFAULT_DEVICE_SUBJECT` | no | `science` (default), `kiswahili` or `ai_literacy` |
 | `PUBLIC_BASE_URL` | no | e.g. `https://buddy.up.railway.app`; otherwise taken from the request |
