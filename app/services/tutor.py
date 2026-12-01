@@ -24,11 +24,6 @@ def extract_strand(answer_text: str) -> str | None:
     if code_title_pattern:
         return code_title_pattern.group(1)
 
-    all_numbers = re.findall(r"\b([A-Za-z]{0,3}\.?\d+\.\d+)\b", answer_text)
-    for num in all_numbers:
-        if not num.endswith(".0"):
-            return num
-
     strand_match = re.search(r"([Ss]trand|[Mm]ada)\s+(\d+\.\d+)", answer_text)
     if strand_match:
         return strand_match.group(2)

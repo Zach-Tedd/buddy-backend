@@ -255,4 +255,4 @@ app/
   apparatus, weaker for abstract topics.
 - Voice devices are identified by MAC address; an activation-code flow
   would be stronger.
-- `GET /api/v1/students` returns student PINs, which are stored unhashed.
+- Student PINs are stored unhashed (no longer returned by the API).

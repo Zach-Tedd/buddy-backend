@@ -47,7 +47,7 @@ def create_student(student: StudentCreate):
 @router.get("/students")
 def list_students(org_id: str):
     result = supabase.table("users") \
-        .select("id, first_name, last_name, grade, class_section, pin") \
+        .select("id, first_name, last_name, grade, class_section") \
         .eq("org_id", org_id) \
         .eq("role", "student") \
         .execute()

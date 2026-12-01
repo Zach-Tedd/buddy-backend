@@ -27,8 +27,10 @@ def health_check():
         response = supabase.table("organisations").select("id").limit(1).execute()
         db_status = "connected"
     except Exception as e:
-        db_status = f"error: {str(e)}"
-    
+        # Details go to the logs, not to whoever is calling this endpoint.
+        print(f"WARNING: health check could not reach the database: {e}")
+        db_status = "error"
+
     return {
         "api": "healthy",
         "database": db_status
