@@ -3,8 +3,7 @@ import re
 from datetime import datetime, timezone
 
 from database import supabase
-
-AI_MODEL = "deepseek-chat"
+from services.llm import MODEL
 
 
 def extract_strand(answer_text: str) -> str | None:
@@ -63,7 +62,7 @@ def log_interaction(
             "strand_id": strand_id,
             "response_text": answer,
             "response_latency_ms": latency_ms,
-            "ai_model": AI_MODEL,
+            "ai_model": MODEL,
         }).execute()
 
         supabase.table("devices").update(

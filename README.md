@@ -51,8 +51,8 @@ Shared by voice and text ([services/ai.py](app/services/ai.py)).
    tone, and rules — identify the strand, answer in the student's language,
    simple words, one Kenyan example, under 100 words (it is read aloud), end
    with one follow-up question, stay within scope.
-2. **Answer.** The question and the subject's prompt go to DeepSeek
-   (`deepseek-chat`). Optionally a context note is added, e.g. that a
+2. **Answer.** The question and the subject's prompt go to the language
+   model (`LLM_MODEL`, default DeepSeek `deepseek-flash`). Optionally a context note is added, e.g. that a
    picture is on the student's screen.
 3. **Strand detection.** The answer is scanned for the strand it names
    (`2.1`, `Mada 1.4.1`, `AI.2`, …) to tag the interaction and, for `/ask`,
@@ -183,7 +183,8 @@ private networks. Check http://localhost:8000/health.
 | Variable | Required | Notes |
 |---|---|---|
 | `SUPABASE_URL`, `SUPABASE_KEY` | yes | |
-| `DEEPSEEK_API_KEY` | yes | Tutor model |
+| `LLM_API_KEY` | yes | Language model key (`DEEPSEEK_API_KEY` also accepted) |
+| `LLM_BASE_URL`, `LLM_MODEL` | no | Defaults `https://api.deepseek.com`, `deepseek-flash`; any OpenAI-compatible API works |
 | `ADMIN_API_KEY` | yes | Admin endpoints |
 | `DEVICE_TOKEN_SECRET` | for voice | Long random string; signs device tokens |
 | `GROQ_API_KEY` | for voice | Speech-to-text; free key at console.groq.com |
@@ -229,7 +230,8 @@ app/
     students.py         Student admin
     firmware.py         Buddy devices: OTA, voice WebSocket, pictures
   services/
-    ai.py               Subject prompts and DeepSeek call
+    ai.py               Subject prompts and tutor call
+    llm.py              Language model client (from LLM_* settings)
     tutor.py            Strand detection, interaction logging
     content_loader.py   Curriculum loading, prompt summaries, language guess
     stt.py              Speech-to-text (Groq Whisper)

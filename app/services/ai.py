@@ -1,12 +1,5 @@
-from openai import OpenAI
-from config import DEEPSEEK_API_KEY
 from services.content_loader import load_all_strands, build_curriculum_summary, get_sample_qa_pairs
-from services.tutor import AI_MODEL
-
-client = OpenAI(
-    api_key=DEEPSEEK_API_KEY,
-    base_url="https://api.deepseek.com"
-)
+from services.llm import MODEL, client
 
 # Load each subject's content once at startup
 _science_strands = load_all_strands("science")
@@ -117,7 +110,7 @@ def ask_ai(question: str, subject: str = "science", context_note: str | None = N
     if context_note:
         system_prompt = f"{system_prompt}\nCONTEXT FOR THIS QUESTION: {context_note}\n"
     response = client.chat.completions.create(
-        model=AI_MODEL,
+        model=MODEL,
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": question}

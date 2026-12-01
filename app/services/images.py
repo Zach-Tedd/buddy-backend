@@ -1,7 +1,7 @@
 """Pictures and diagrams for Buddy's screen.
 
 Pipeline: spot a picture request -> turn it into a safe English search term
-(DeepSeek) -> take the lead image of the matching Wikipedia article (free
+(the language model) -> take the lead image of the matching Wikipedia article (free
 licences only) -> fit it to the device's picture box as PNG -> serve it from
 a short-lived URL the device downloads.
 """
@@ -15,8 +15,7 @@ import httpx
 from PIL import Image
 
 from config import WIKIMEDIA_CONTACT
-from services.ai import client as llm_client
-from services.tutor import AI_MODEL
+from services.llm import MODEL, client as llm_client
 
 # Picture box on the UNIHIKER K10 (240x320 screen; the firmware reserves
 # 46% of the height for pictures). Images are sent at exactly this size so
@@ -65,7 +64,7 @@ def extract_picture_query(text: str) -> dict | None:
     """Returns {"query": ...} for a safe picture request, {"blocked": True}
     for an unsafe one, or None if no picture was asked for. Blocking."""
     response = llm_client.chat.completions.create(
-        model=AI_MODEL,
+        model=MODEL,
         messages=[
             {"role": "system", "content": _EXTRACT_PROMPT},
             {"role": "user", "content": text},

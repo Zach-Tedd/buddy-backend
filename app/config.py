@@ -5,14 +5,21 @@ load_dotenv()
 
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")
-DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
 ADMIN_API_KEY = os.getenv("ADMIN_API_KEY")
+
+# --- Language model --------------------------------------------------------
+# Any OpenAI-compatible chat API. Defaults to DeepSeek. Change the provider
+# with LLM_BASE_URL + LLM_API_KEY + LLM_MODEL, no code changes needed.
+# DEEPSEEK_API_KEY is still accepted so existing deployments keep working.
+LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://api.deepseek.com")
+LLM_API_KEY = os.getenv("LLM_API_KEY") or os.getenv("DEEPSEEK_API_KEY")
+LLM_MODEL = os.getenv("LLM_MODEL", "deepseek-flash")
 
 if not SUPABASE_URL or not SUPABASE_KEY:
     raise ValueError("Missing SUPABASE_URL or SUPABASE_KEY. Check your .env file.")
 
-if not DEEPSEEK_API_KEY:
-    raise ValueError("Missing DEEPSEEK_API_KEY. Check your .env file.")
+if not LLM_API_KEY:
+    raise ValueError("Missing LLM_API_KEY (or DEEPSEEK_API_KEY). Check your .env file.")
 
 if not ADMIN_API_KEY:
     raise ValueError("Missing ADMIN_API_KEY. Check your .env file.")
