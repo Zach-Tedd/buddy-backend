@@ -1,0 +1,808 @@
+{
+  "schema_version": 1,
+  "subject": "science",
+  "grade": 7,
+  "strand_id": "2.0",
+  "sub_strand_id": "2.1",
+  "title": "Mixtures",
+  "review": {
+    "status": "draft",
+    "sw_status": "draft",
+    "notes": "Drafted for the pilot from the 2024 design (separating homogeneous mixtures). Needs a Grade 7 Integrated Science teacher review and a native Kiswahili review. Kiswahili keeps English method names in brackets because Integrated Science is taught in English."
+  },
+  "safety": {
+    "en": "Only heat things in the laboratory with your teacher. Never taste anything in the lab, and keep iodine and solvents away from flames.",
+    "sw": "Pasha moto vitu maabarani tu ukiwa na mwalimu wako. Usionje chochote maabarani, na weka iodini na viyeyusho mbali na moto."
+  },
+  "concepts": [
+    {
+      "id": "2.1.c1",
+      "outcome_ids": [
+        "2.1.a"
+      ],
+      "title": {
+        "en": "Homogeneous and heterogeneous mixtures",
+        "sw": "Michanganyiko sare na isiyo sare"
+      },
+      "explain": {
+        "en": "A mixture is two or more substances mixed but not joined chemically, so we can separate them. In a homogeneous mixture you cannot see the separate parts, like salt dissolved in water or air. In a heterogeneous mixture you can see the parts, like maize and beans.",
+        "sw": "Mchanganyiko ni vitu viwili au zaidi vilivyochanganywa bila kuungana kikemikali, kwa hivyo tunaweza kuvitenganisha. Katika mchanganyiko sare (homogeneous) huwezi kuona sehemu tofauti, kama chumvi iliyoyeyuka majini au hewa. Katika mchanganyiko usio sare (heterogeneous) unaona sehemu zake, kama mahindi na maharagwe."
+      },
+      "example": {
+        "en": "Homogeneous mixtures can be solid-solid like brass, solid-liquid like salty water, liquid-liquid like alcohol in water, or gas-gas like air.",
+        "sw": "Michanganyiko sare inaweza kuwa yabisi na yabisi kama shaba nyeupe (brass), yabisi na kioevu kama maji ya chumvi, kioevu na kioevu kama alkoholi majini, au gesi na gesi kama hewa."
+      },
+      "check": {
+        "question": {
+          "en": "Is air a homogeneous or heterogeneous mixture?",
+          "sw": "Je, hewa ni mchanganyiko sare au usio sare?"
+        },
+        "answer": {
+          "en": "Homogeneous",
+          "sw": "Sare (homogeneous)"
+        }
+      }
+    },
+    {
+      "id": "2.1.c2",
+      "outcome_ids": [
+        "2.1.a"
+      ],
+      "title": {
+        "en": "Solute, solvent and solution",
+        "sw": "Kiyeyushwa, kiyeyusho na myeyusho"
+      },
+      "explain": {
+        "en": "When salt dissolves in water, the salt is the solute, the water is the solvent, and the salty water is the solution. The salt has not disappeared. It is still there in tiny particles, which is why the water tastes salty.",
+        "sw": "Chumvi ikiyeyuka majini, chumvi ni kiyeyushwa (solute), maji ni kiyeyusho (solvent), na maji ya chumvi ni myeyusho (solution). Chumvi haijapotea. Bado ipo kwa chembe ndogo sana, ndiyo sababu maji yana ladha ya chumvi."
+      },
+      "example": {
+        "en": "In a cup of tea with sugar, sugar is the solute and the hot water is the solvent.",
+        "sw": "Katika kikombe cha chai yenye sukari, sukari ni kiyeyushwa na maji moto ni kiyeyusho."
+      },
+      "check": {
+        "question": {
+          "en": "In salty water, which is the solvent?",
+          "sw": "Katika maji ya chumvi, kiyeyusho ni kipi?"
+        },
+        "answer": {
+          "en": "Water",
+          "sw": "Maji"
+        }
+      }
+    },
+    {
+      "id": "2.1.c3",
+      "outcome_ids": [
+        "2.1.a",
+        "2.1.b"
+      ],
+      "title": {
+        "en": "Evaporation and crystallisation",
+        "sw": "Mvukizo na utengenezaji wa fuwele"
+      },
+      "explain": {
+        "en": "Evaporation heats a solution until the solvent turns to vapour and leaves the solid behind. The water is lost to the air. Crystallisation heats the solution only until it is concentrated, then lets it cool slowly so neat crystals form.",
+        "sw": "Mvukizo (evaporation) hupasha myeyusho moto hadi kiyeyusho kigeuke mvuke na kuacha kitu kigumu. Maji hupotea hewani. Utengenezaji wa fuwele (crystallisation) hupasha myeyusho moto hadi uwe mzito tu, kisha huuacha upoe polepole ili fuwele nzuri zitokee."
+      },
+      "example": {
+        "en": "At the salt pans along the Kenyan coast near Malindi, the sun evaporates seawater and leaves salt behind.",
+        "sw": "Katika mabwawa ya chumvi pwani ya Kenya karibu na Malindi, jua huvukiza maji ya bahari na kuacha chumvi."
+      },
+      "check": {
+        "question": {
+          "en": "After evaporation, where does the water go?",
+          "sw": "Baada ya mvukizo, maji huenda wapi?"
+        },
+        "answer": {
+          "en": "Into the air as vapour",
+          "sw": "Hewani kama mvuke"
+        }
+      }
+    },
+    {
+      "id": "2.1.c4",
+      "outcome_ids": [
+        "2.1.a",
+        "2.1.b"
+      ],
+      "title": {
+        "en": "Simple and fractional distillation",
+        "sw": "Kunereka kwa kawaida na kwa sehemu"
+      },
+      "explain": {
+        "en": "Simple distillation boils a solution and cools the vapour in a condenser so it turns back into pure liquid, which we collect. Fractional distillation separates liquids that mix, like alcohol and water, because they boil at different temperatures.",
+        "sw": "Kunereka kwa kawaida (simple distillation) huchemsha myeyusho na kupoza mvuke ndani ya kondensa ili ugeuke tena kuwa kioevu safi, ambacho tunakikusanya. Kunereka kwa sehemu (fractional distillation) hutenganisha vioevu vinavyochanganyika, kama alkoholi na maji, kwa sababu huchemka kwa joto tofauti."
+      },
+      "example": {
+        "en": "Petrol, kerosene and diesel are separated from crude oil by fractional distillation.",
+        "sw": "Petroli, mafuta taa na dizeli hutenganishwa kutoka mafuta ghafi kwa kunereka kwa sehemu."
+      },
+      "check": {
+        "question": {
+          "en": "Which method gives you pure water from salty water?",
+          "sw": "Ni njia gani inakupa maji safi kutoka maji ya chumvi?"
+        },
+        "answer": {
+          "en": "Simple distillation",
+          "sw": "Kunereka kwa kawaida (simple distillation)"
+        }
+      }
+    },
+    {
+      "id": "2.1.c5",
+      "outcome_ids": [
+        "2.1.a"
+      ],
+      "title": {
+        "en": "Sublimation",
+        "sw": "Usablimishaji (sublimation)"
+      },
+      "explain": {
+        "en": "Some solids change straight into a gas when heated, without melting, and back into a solid when cooled. This is sublimation. It separates a solid like iodine or ammonium chloride from common salt.",
+        "sw": "Baadhi ya vitu vigumu hugeuka moja kwa moja kuwa gesi vikipashwa moto, bila kuyeyuka, na kurudi kuwa kigumu vikipozwa. Hii ni sublimation. Hutenganisha kitu kigumu kama iodini au amonia kloridi kutoka chumvi ya kawaida."
+      },
+      "example": {
+        "en": "Mothballs in a wardrobe slowly get smaller because they sublime into a gas.",
+        "sw": "Vidonge vya nondo (mothballs) kabatini hupungua polepole kwa sababu hugeuka gesi moja kwa moja."
+      },
+      "check": {
+        "question": {
+          "en": "In sublimation, does the solid melt first?",
+          "sw": "Katika sublimation, je, kitu kigumu huyeyuka kwanza?"
+        },
+        "answer": {
+          "en": "No, it turns straight into a gas",
+          "sw": "Hapana, hugeuka gesi moja kwa moja"
+        }
+      }
+    },
+    {
+      "id": "2.1.c6",
+      "outcome_ids": [
+        "2.1.a",
+        "2.1.b"
+      ],
+      "title": {
+        "en": "Solvent extraction",
+        "sw": "Uchimbaji kwa kiyeyusho (solvent extraction)"
+      },
+      "explain": {
+        "en": "Solvent extraction uses a liquid that dissolves the substance we want but not the rest. We then remove the solvent to get the substance. Oil can be taken out of crushed seeds this way.",
+        "sw": "Uchimbaji kwa kiyeyusho hutumia kioevu kinachoyeyusha kitu tunachotaka lakini si vitu vingine. Kisha tunaondoa kiyeyusho ili kupata kitu hicho. Mafuta yanaweza kutolewa kwenye mbegu zilizopondwa kwa njia hii."
+      },
+      "example": {
+        "en": "Making chai is solvent extraction: hot water pulls the colour and flavour out of the tea leaves.",
+        "sw": "Kupika chai ni uchimbaji kwa kiyeyusho: maji moto hutoa rangi na ladha kutoka majani ya chai."
+      },
+      "check": {
+        "question": {
+          "en": "When making chai, what is the solvent?",
+          "sw": "Ukipika chai, kiyeyusho ni nini?"
+        },
+        "answer": {
+          "en": "Hot water",
+          "sw": "Maji moto"
+        }
+      }
+    },
+    {
+      "id": "2.1.c7",
+      "outcome_ids": [
+        "2.1.a",
+        "2.1.b"
+      ],
+      "title": {
+        "en": "Chromatography",
+        "sw": "Kromatografia (chromatography)"
+      },
+      "explain": {
+        "en": "Chromatography separates dyes that are dissolved together. A spot of ink is put on paper and a solvent moves up the paper. Each dye travels a different distance, so the colours spread apart.",
+        "sw": "Kromatografia hutenganisha rangi zilizoyeyuka pamoja. Doa la wino huwekwa kwenye karatasi na kiyeyusho hupanda juu ya karatasi. Kila rangi husafiri umbali tofauti, kwa hivyo rangi hutengana."
+      },
+      "example": {
+        "en": "Chromatography can check which colourings are in a sweet or a juice.",
+        "sw": "Kromatografia inaweza kuchunguza rangi zilizo kwenye peremende au juisi."
+      },
+      "check": {
+        "question": {
+          "en": "Why do the colours spread apart?",
+          "sw": "Kwa nini rangi hutengana?"
+        },
+        "answer": {
+          "en": "Each dye travels a different distance",
+          "sw": "Kila rangi husafiri umbali tofauti"
+        }
+      }
+    }
+  ],
+  "worked_examples": [
+    {
+      "id": "2.1.w1",
+      "outcome_ids": [
+        "2.1.a"
+      ],
+      "problem": {
+        "en": "You want to keep the water from salty water. Which method?",
+        "sw": "Unataka kubaki na maji kutoka maji ya chumvi. Njia gani?"
+      },
+      "steps": [
+        {
+          "en": "Evaporation would lose the water to the air.",
+          "sw": "Mvukizo ungepoteza maji hewani."
+        },
+        {
+          "en": "We need to catch the vapour and cool it back to liquid.",
+          "sw": "Tunahitaji kunasa mvuke na kuupoza urudi kuwa kioevu."
+        },
+        {
+          "en": "That is simple distillation.",
+          "sw": "Hiyo ni kunereka kwa kawaida."
+        }
+      ],
+      "answer": "Simple distillation"
+    },
+    {
+      "id": "2.1.w2",
+      "outcome_ids": [
+        "2.1.a"
+      ],
+      "problem": {
+        "en": "Separate a mixture of iodine and common salt.",
+        "sw": "Tenganisha mchanganyiko wa iodini na chumvi ya kawaida."
+      },
+      "steps": [
+        {
+          "en": "Iodine sublimes when heated; salt does not.",
+          "sw": "Iodini hugeuka gesi ikipashwa moto; chumvi haigeuki."
+        },
+        {
+          "en": "Heat gently with a cold surface above; iodine collects on it as a solid.",
+          "sw": "Pasha moto polepole ukiwa na kitu baridi juu; iodini hukusanyika juu yake kama kitu kigumu."
+        },
+        {
+          "en": "The salt stays at the bottom.",
+          "sw": "Chumvi hubaki chini."
+        }
+      ],
+      "answer": "Sublimation"
+    },
+    {
+      "id": "2.1.w3",
+      "outcome_ids": [
+        "2.1.a",
+        "2.1.b"
+      ],
+      "problem": {
+        "en": "Find out whether a black pen uses one dye or several.",
+        "sw": "Gundua kama kalamu nyeusi inatumia rangi moja au kadhaa."
+      },
+      "steps": [
+        {
+          "en": "Put a dot of the ink near the bottom of filter paper.",
+          "sw": "Weka doa la wino karibu na chini ya karatasi ya kuchuja."
+        },
+        {
+          "en": "Dip the bottom edge in water, keeping the dot above the water.",
+          "sw": "Tumbukiza ukingo wa chini kwenye maji, doa likiwa juu ya maji."
+        },
+        {
+          "en": "If several colours appear, the ink is a mixture of dyes.",
+          "sw": "Rangi kadhaa zikitokea, wino ni mchanganyiko wa rangi."
+        }
+      ],
+      "answer": "Chromatography"
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "2.1.m1",
+      "description": "Mixes up solute and solvent.",
+      "fix": {
+        "en": "The solute is what dissolves, like salt. The solvent is what does the dissolving, usually water.",
+        "sw": "Kiyeyushwa ndicho kinachoyeyuka, kama chumvi. Kiyeyusho ndicho kinachoyeyusha, kwa kawaida maji."
+      }
+    },
+    {
+      "id": "2.1.m2",
+      "description": "Thinks a dissolved substance has disappeared or been destroyed.",
+      "fix": {
+        "en": "A dissolved substance is still there in tiny particles. You can taste the salt, and get it back by evaporation.",
+        "sw": "Kitu kilichoyeyuka bado kipo kwa chembe ndogo sana. Unaweza kuonja chumvi, na kuipata tena kwa mvukizo."
+      }
+    },
+    {
+      "id": "2.1.m3",
+      "description": "Thinks evaporation lets you collect the water.",
+      "fix": {
+        "en": "Evaporation loses the water to the air. To keep the water, catch and cool the vapour: that is distillation.",
+        "sw": "Mvukizo hupoteza maji hewani. Ili kubaki na maji, nasa mvuke na uupoze: hiyo ni kunereka."
+      }
+    },
+    {
+      "id": "2.1.m4",
+      "description": "Thinks every mixture looks mixed.",
+      "fix": {
+        "en": "Homogeneous mixtures look like one substance, like salty water or air, but they are still mixtures.",
+        "sw": "Michanganyiko sare huonekana kama kitu kimoja, kama maji ya chumvi au hewa, lakini bado ni michanganyiko."
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "2.1.i01",
+      "outcome_ids": [
+        "2.1.a"
+      ],
+      "type": "choice",
+      "difficulty": 1,
+      "prompt": {
+        "en": "Salt dissolved in water is a...",
+        "sw": "Chumvi iliyoyeyuka majini ni mchanganyiko..."
+      },
+      "choices": [
+        {
+          "label": "A",
+          "text": {
+            "en": "Homogeneous mixture",
+            "sw": "Sare (homogeneous)"
+          }
+        },
+        {
+          "label": "B",
+          "text": {
+            "en": "Heterogeneous mixture",
+            "sw": "Usio sare (heterogeneous)"
+          },
+          "misconception_id": "2.1.m4"
+        }
+      ],
+      "answer": "A",
+      "hints": [
+        {
+          "en": "Can you see the salt once it has dissolved?",
+          "sw": "Je, unaweza kuona chumvi ikishayeyuka?"
+        },
+        {
+          "en": "If you cannot see separate parts, the mixture is the same all through.",
+          "sw": "Ikiwa huoni sehemu tofauti, mchanganyiko uko sawa kote."
+        }
+      ]
+    },
+    {
+      "id": "2.1.i02",
+      "outcome_ids": [
+        "2.1.a"
+      ],
+      "type": "choice",
+      "difficulty": 1,
+      "prompt": {
+        "en": "Maize and beans mixed in a sack are a...",
+        "sw": "Mahindi na maharagwe yaliyochanganywa gunia ni mchanganyiko..."
+      },
+      "choices": [
+        {
+          "label": "A",
+          "text": {
+            "en": "Homogeneous mixture",
+            "sw": "Sare (homogeneous)"
+          }
+        },
+        {
+          "label": "B",
+          "text": {
+            "en": "Heterogeneous mixture",
+            "sw": "Usio sare (heterogeneous)"
+          }
+        }
+      ],
+      "answer": "B",
+      "hints": [
+        {
+          "en": "Can you see the maize and the beans separately?",
+          "sw": "Je, unaweza kuona mahindi na maharagwe kando kando?"
+        },
+        {
+          "en": "If you can see the parts, it is not the same all through.",
+          "sw": "Ukiona sehemu zake, si sawa kote."
+        }
+      ]
+    },
+    {
+      "id": "2.1.i03",
+      "outcome_ids": [
+        "2.1.a"
+      ],
+      "type": "choice",
+      "difficulty": 1,
+      "prompt": {
+        "en": "In salty water, which is the solute?",
+        "sw": "Katika maji ya chumvi, kiyeyushwa ni kipi?"
+      },
+      "choices": [
+        {
+          "label": "A",
+          "text": {
+            "en": "Salt",
+            "sw": "Chumvi"
+          }
+        },
+        {
+          "label": "B",
+          "text": {
+            "en": "Water",
+            "sw": "Maji"
+          },
+          "misconception_id": "2.1.m1"
+        }
+      ],
+      "answer": "A",
+      "hints": [
+        {
+          "en": "The solute is the thing that dissolves.",
+          "sw": "Kiyeyushwa ni kitu kinachoyeyuka."
+        },
+        {
+          "en": "Which one dissolves into the other?",
+          "sw": "Kipi kinayeyuka ndani ya kingine?"
+        }
+      ]
+    },
+    {
+      "id": "2.1.i04",
+      "outcome_ids": [
+        "2.1.a"
+      ],
+      "type": "choice",
+      "difficulty": 1,
+      "prompt": {
+        "en": "You want dry salt from salty water and do not need the water. Which method?",
+        "sw": "Unataka chumvi kavu kutoka maji ya chumvi na huhitaji maji. Njia gani?"
+      },
+      "choices": [
+        {
+          "label": "A",
+          "text": {
+            "en": "Evaporation",
+            "sw": "Mvukizo (evaporation)"
+          }
+        },
+        {
+          "label": "B",
+          "text": {
+            "en": "Chromatography",
+            "sw": "Kromatografia (chromatography)"
+          }
+        }
+      ],
+      "answer": "A",
+      "hints": [
+        {
+          "en": "You want the solid left behind.",
+          "sw": "Unataka kitu kigumu kibaki."
+        },
+        {
+          "en": "Which method drives the water off as vapour?",
+          "sw": "Njia ipi huondoa maji kama mvuke?"
+        }
+      ]
+    },
+    {
+      "id": "2.1.i05",
+      "outcome_ids": [
+        "2.1.a",
+        "2.1.b"
+      ],
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": {
+        "en": "You want pure drinking water from salty water. Which method?",
+        "sw": "Unataka maji safi ya kunywa kutoka maji ya chumvi. Njia gani?"
+      },
+      "choices": [
+        {
+          "label": "A",
+          "text": {
+            "en": "Evaporation",
+            "sw": "Mvukizo (evaporation)"
+          },
+          "misconception_id": "2.1.m3"
+        },
+        {
+          "label": "B",
+          "text": {
+            "en": "Simple distillation",
+            "sw": "Kunereka kwa kawaida (simple distillation)"
+          }
+        }
+      ],
+      "answer": "B",
+      "hints": [
+        {
+          "en": "This time you want to keep the water.",
+          "sw": "Safari hii unataka kubaki na maji."
+        },
+        {
+          "en": "Where does the water go in evaporation? You need a way to catch it.",
+          "sw": "Maji huenda wapi katika mvukizo? Unahitaji njia ya kuyanasa."
+        }
+      ]
+    },
+    {
+      "id": "2.1.i06",
+      "outcome_ids": [
+        "2.1.a"
+      ],
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": {
+        "en": "Alcohol boils at 78 °C and water at 100 °C. Which method separates them?",
+        "sw": "Alkoholi huchemka kwa 78 °C na maji kwa 100 °C. Njia gani huvitenganisha?"
+      },
+      "say": {
+        "en": "Alcohol boils at 78 degrees Celsius and water at 100 degrees Celsius. Which method separates them?",
+        "sw": "Alkoholi huchemka kwa nyuzi 78 za Selsiasi na maji kwa nyuzi 100. Njia gani huvitenganisha?"
+      },
+      "choices": [
+        {
+          "label": "A",
+          "text": {
+            "en": "Fractional distillation",
+            "sw": "Kunereka kwa sehemu (fractional distillation)"
+          }
+        },
+        {
+          "label": "B",
+          "text": {
+            "en": "Sublimation",
+            "sw": "Usablimishaji (sublimation)"
+          }
+        }
+      ],
+      "answer": "A",
+      "hints": [
+        {
+          "en": "Both are liquids that mix together.",
+          "sw": "Vyote ni vioevu vinavyochanganyika."
+        },
+        {
+          "en": "They boil at different temperatures. Which method uses that?",
+          "sw": "Vinachemka kwa joto tofauti. Njia ipi inatumia hilo?"
+        }
+      ]
+    },
+    {
+      "id": "2.1.i07",
+      "outcome_ids": [
+        "2.1.a"
+      ],
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": {
+        "en": "How would you separate iodine from common salt?",
+        "sw": "Ungetenganisha iodini na chumvi ya kawaida vipi?"
+      },
+      "choices": [
+        {
+          "label": "A",
+          "text": {
+            "en": "Sublimation",
+            "sw": "Usablimishaji (sublimation)"
+          }
+        },
+        {
+          "label": "B",
+          "text": {
+            "en": "Crystallisation",
+            "sw": "Utengenezaji wa fuwele (crystallisation)"
+          }
+        }
+      ],
+      "answer": "A",
+      "hints": [
+        {
+          "en": "What happens to iodine when it is heated?",
+          "sw": "Nini hutokea kwa iodini ikipashwa moto?"
+        },
+        {
+          "en": "Iodine turns straight into a gas; salt does not.",
+          "sw": "Iodini hugeuka gesi moja kwa moja; chumvi haigeuki."
+        }
+      ]
+    },
+    {
+      "id": "2.1.i08",
+      "outcome_ids": [
+        "2.1.a",
+        "2.1.b"
+      ],
+      "type": "choice",
+      "difficulty": 1,
+      "prompt": {
+        "en": "Which method shows the different colours in black ink?",
+        "sw": "Njia ipi huonyesha rangi tofauti katika wino mweusi?"
+      },
+      "choices": [
+        {
+          "label": "A",
+          "text": {
+            "en": "Chromatography",
+            "sw": "Kromatografia (chromatography)"
+          }
+        },
+        {
+          "label": "B",
+          "text": {
+            "en": "Evaporation",
+            "sw": "Mvukizo (evaporation)"
+          }
+        }
+      ],
+      "answer": "A",
+      "hints": [
+        {
+          "en": "You want to spread the dyes apart, not remove the water.",
+          "sw": "Unataka kutenganisha rangi, si kuondoa maji."
+        },
+        {
+          "en": "Which method uses paper and a moving solvent?",
+          "sw": "Njia ipi hutumia karatasi na kiyeyusho kinachosonga?"
+        }
+      ]
+    },
+    {
+      "id": "2.1.i09",
+      "outcome_ids": [
+        "2.1.b"
+      ],
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": {
+        "en": "When you make chai, hot water takes flavour out of tea leaves. This is like...",
+        "sw": "Ukipika chai, maji moto hutoa ladha kutoka majani ya chai. Hii ni kama..."
+      },
+      "choices": [
+        {
+          "label": "A",
+          "text": {
+            "en": "Solvent extraction",
+            "sw": "Uchimbaji kwa kiyeyusho (solvent extraction)"
+          }
+        },
+        {
+          "label": "B",
+          "text": {
+            "en": "Sublimation",
+            "sw": "Usablimishaji (sublimation)"
+          }
+        }
+      ],
+      "answer": "A",
+      "hints": [
+        {
+          "en": "The water dissolves something out of the leaves.",
+          "sw": "Maji huyeyusha kitu kutoka kwenye majani."
+        },
+        {
+          "en": "A liquid that pulls out one substance is called a solvent.",
+          "sw": "Kioevu kinachotoa kitu kimoja huitwa kiyeyusho."
+        }
+      ]
+    },
+    {
+      "id": "2.1.i10",
+      "outcome_ids": [
+        "2.1.a"
+      ],
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": {
+        "en": "You want large, well-shaped crystals of copper(II) sulphate. Which method?",
+        "sw": "Unataka fuwele kubwa zenye umbo zuri za salfeti ya shaba (II). Njia gani?"
+      },
+      "say": {
+        "en": "You want large, well-shaped crystals of copper two sulphate. Which method?",
+        "sw": "Unataka fuwele kubwa zenye umbo zuri za salfeti ya shaba mbili. Njia gani?"
+      },
+      "choices": [
+        {
+          "label": "A",
+          "text": {
+            "en": "Crystallisation",
+            "sw": "Utengenezaji wa fuwele (crystallisation)"
+          }
+        },
+        {
+          "label": "B",
+          "text": {
+            "en": "Evaporation to dryness",
+            "sw": "Mvukizo hadi ukauke"
+          }
+        }
+      ],
+      "answer": "A",
+      "hints": [
+        {
+          "en": "Heating to dryness gives a powder, not neat crystals.",
+          "sw": "Kupasha moto hadi kukauka hutoa unga, si fuwele nzuri."
+        },
+        {
+          "en": "Crystals grow best when a concentrated solution cools slowly.",
+          "sw": "Fuwele hukua vizuri myeyusho mzito ukipoa polepole."
+        }
+      ]
+    },
+    {
+      "id": "2.1.i11",
+      "outcome_ids": [
+        "2.1.a"
+      ],
+      "type": "spoken",
+      "difficulty": 2,
+      "prompt": {
+        "en": "In simple distillation, why do we cool the vapour?",
+        "sw": "Katika kunereka kwa kawaida, kwa nini tunapoza mvuke?"
+      },
+      "answer": {
+        "en": "To turn the vapour back into liquid so we can collect the pure water.",
+        "sw": "Ili kugeuza mvuke kuwa kioevu tena ili tukusanye maji safi."
+      },
+      "keywords": [
+        "condense",
+        "liquid",
+        "collect",
+        "kioevu",
+        "kukusanya"
+      ],
+      "hints": [
+        {
+          "en": "What is vapour, and what happens to it when it gets cold?",
+          "sw": "Mvuke ni nini, na hutokea nini ukipoa?"
+        },
+        {
+          "en": "We want to end up with water in a beaker, not in the air.",
+          "sw": "Tunataka kupata maji ndani ya bika, si hewani."
+        }
+      ]
+    },
+    {
+      "id": "2.1.i12",
+      "outcome_ids": [
+        "2.1.b"
+      ],
+      "type": "spoken",
+      "difficulty": 1,
+      "prompt": {
+        "en": "Name one way separating mixtures is used in Kenya.",
+        "sw": "Taja njia moja ambayo kutenganisha michanganyiko hutumika Kenya."
+      },
+      "answer": {
+        "en": "For example: getting salt from seawater at the coast, making pure water, getting fuels from crude oil, or making chai.",
+        "sw": "Kwa mfano: kupata chumvi kutoka maji ya bahari pwani, kutengeneza maji safi, kupata mafuta kutoka mafuta ghafi, au kupika chai."
+      },
+      "keywords": [
+        "salt",
+        "water",
+        "fuel",
+        "petrol",
+        "kerosene",
+        "oil",
+        "chai",
+        "tea",
+        "chumvi",
+        "maji",
+        "mafuta"
+      ],
+      "hints": [
+        {
+          "en": "Think about where salt comes from.",
+          "sw": "Fikiria chumvi hutoka wapi."
+        },
+        {
+          "en": "Think about cooking at home or fuel for a matatu.",
+          "sw": "Fikiria kupika nyumbani au mafuta ya matatu."
+        }
+      ]
+    }
+  ]
+}
