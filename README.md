@@ -11,8 +11,8 @@ It serves two kinds of clients:
   [Buddy firmware](../buddy-firmware), used by voice.
 - **Text clients** — anything that can call `POST /api/v1/ask`.
 
-Built with FastAPI, Supabase, DeepSeek, Groq Whisper, Microsoft Edge voices
-and Wikipedia. Every external service is free or free-tier except hosting.
+Built with FastAPI, Supabase, an OpenAI-compatible language model (DeepSeek
+by default), Groq Whisper, Microsoft neural voices (Azure Speech) and Wikipedia. Every external service is free or free-tier except hosting.
 
 ---
 
@@ -32,7 +32,7 @@ and Wikipedia. Every external service is free or free-tier except hosting.
                  │     │                     ├─▶ detect strand ─▶ diagrams       │
                  │     │                     └─▶ log interaction (Supabase)      │
                  │     ▼                                                         │
-                 │   text-to-speech (Edge, Kenyan voices) ─▶ Opus ─▶ device      │
+                 │   text-to-speech (Kenyan voices)       ─▶ Opus ─▶ device      │
                  └───────────────────────────────────────────────────────────────┘
 ```
 
@@ -51,14 +51,18 @@ Shared by voice and text ([services/ai.py](app/services/ai.py)).
    tone, and rules — identify the strand, answer in the student's language,
    simple words, one Kenyan example, under 100 words (it is read aloud), end
    with one follow-up question, stay within scope.
-2. **Answer.** The question and the subject's prompt go to DeepSeek
-   (`deepseek-chat`). Optionally a context note is added, e.g. that a
+2. **Answer.** The question and the subject's prompt go to the language
+   model (`LLM_MODEL`, default DeepSeek `deepseek-flash`). If it fails or
+   times out, the backups in `LLM_FALLBACKS` are tried in order; if every
+   model is down, Buddy answers from the closest question in its curriculum
+   notes, or says honestly that it can't answer right now. Optionally a context note is added, e.g. that a
    picture is on the student's screen.
 3. **Strand detection.** The answer is scanned for the strand it names
    (`2.1`, `Mada 1.4.1`, `AI.2`, …) to tag the interaction and, for `/ask`,
    attach confirmed diagrams from the content files.
-4. **Logging.** Question, answer, language, subject, strand and latency are
-   written to `interactions`.
+4. **Logging.** Language, subject, strand and latency are written to
+   `interactions`. The question and answer text are stored only when
+   `STORE_TRANSCRIPTS` is on, which must wait for parental consent.
 
 Adding content needs no code: drop a JSON file in the subject folder and
 restart.
@@ -93,7 +97,7 @@ One spoken question, from microphone to speaker:
    sayansi"* switch subject. Picture requests go through the picture
    pipeline first. Everything goes to the tutor pipeline.
 4. **Speak.** The answer is cleaned of Markdown, split into sentences and
-   synthesised with Edge voices (`sw-KE-ZuriNeural` for Kiswahili,
+   synthesised with Microsoft neural voices (`sw-KE-ZuriNeural` for Kiswahili,
    `en-KE-AsiliaNeural` for English) in parallel. Each sentence is encoded to
    Opus and streamed in order, paced just ahead of playback so the student
    can interrupt at any time.
@@ -174,21 +178,49 @@ cd app
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Run uvicorn from the `app` folder. `--host 0.0.0.0` lets Buddy devices on
+Copy [.env.example](.env.example) to `.env` and fill it in. Run uvicorn from the `app` folder. `--host 0.0.0.0` lets Buddy devices on
 the same Wi-Fi reach the server; allow Python through Windows Firewall on
 private networks. Check http://localhost:8000/health.
+
+### Comparing models
+
+```
+python scripts/compare_models.py \
+  "https://api.deepseek.com|deepseek-flash|DEEPSEEK_API_KEY" \
+  "https://api.groq.com/openai/v1|openai/gpt-oss-20b|GROQ_API_KEY"
+```
+
+Runs the questions in [scripts/eval_questions.json](scripts/eval_questions.json)
+through each model with Buddy's real prompts and writes a CSV with answers,
+latency and token counts, plus empty columns for a teacher to score.
+
+### Tests
+
+```
+pip install -r requirements-dev.txt
+pytest
+```
+
+Tests use fakes for Supabase and the AI services, so they need no keys or
+network. They also run on every push and pull request (GitHub Actions).
 
 ### Environment
 
 | Variable | Required | Notes |
 |---|---|---|
 | `SUPABASE_URL`, `SUPABASE_KEY` | yes | |
-| `DEEPSEEK_API_KEY` | yes | Tutor model |
+| `LLM_API_KEY` | yes | Language model key (`DEEPSEEK_API_KEY` also accepted) |
+| `LLM_BASE_URL`, `LLM_MODEL` | no | Defaults `https://api.deepseek.com`, `deepseek-flash`; any OpenAI-compatible API works |
+| `LLM_FALLBACKS` | recommended | Backup models, tried in order: comma-separated `base_url\|model\|KEY_ENV_NAME`, e.g. `https://api.groq.com/openai/v1\|openai/gpt-oss-20b\|GROQ_API_KEY` |
+| `LLM_TIMEOUT_S`, `LLM_COOLDOWN_S` | no | Per-call timeout (default 12 s) and how long a failed model is skipped (default 60 s) |
 | `ADMIN_API_KEY` | yes | Admin endpoints |
 | `DEVICE_TOKEN_SECRET` | for voice | Long random string; signs device tokens |
 | `GROQ_API_KEY` | for voice | Speech-to-text; free key at console.groq.com |
 | `WIKIMEDIA_CONTACT` | for pictures | Email or URL put in the User-Agent; Wikipedia blocks anonymous clients |
 | `STT_MODEL` | no | Default `whisper-large-v3-turbo` |
+| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | for production voice | Official Azure Speech text-to-speech |
+| `TTS_PROVIDER` | no | `azure` or `edge`; defaults to `azure` when a key is set, else `edge` (unofficial, development only) |
+| `STORE_TRANSCRIPTS` | no | Default off. Turn on only once parental consent covers storing learners' words |
 | `TTS_VOICE_EN`, `TTS_VOICE_SW` | no | Defaults `en-KE-AsiliaNeural`, `sw-KE-ZuriNeural` |
 | `DEFAULT_DEVICE_SUBJECT` | no | `science` (default), `kiswahili` or `ai_literacy` |
 | `PUBLIC_BASE_URL` | no | e.g. `https://buddy.up.railway.app`; otherwise taken from the request |
@@ -229,11 +261,13 @@ app/
     students.py         Student admin
     firmware.py         Buddy devices: OTA, voice WebSocket, pictures
   services/
-    ai.py               Subject prompts and DeepSeek call
+    ai.py               Subject prompts and tutor call
+    llm.py              Language models with failover (from LLM_* settings)
+    fallback.py         Answers from curriculum notes when no model is reachable
     tutor.py            Strand detection, interaction logging
     content_loader.py   Curriculum loading, prompt summaries, language guess
     stt.py              Speech-to-text (Groq Whisper)
-    tts.py              Text-to-speech (Edge voices)
+    tts.py              Text-to-speech (Azure Speech or Edge)
     audio.py            Opus/MP3/WAV conversion, end-of-speech detection
     images.py           Picture pipeline (Wikipedia, PNG for the device)
   content/              Curriculum JSON per subject
@@ -243,10 +277,10 @@ app/
 
 - Each question is answered on its own — no conversation memory, and voice
   interactions are not yet linked to a student.
-- Edge voices use an unofficial endpoint and may change without notice;
-  Groq's free tier is rate-limited.
+- The Edge voice fallback uses an unofficial endpoint and may break without
+  notice; use Azure in production. Groq's free tier is rate-limited.
 - Pictures come from Wikipedia lead images: good for objects, organs and
   apparatus, weaker for abstract topics.
 - Voice devices are identified by MAC address; an activation-code flow
   would be stronger.
-- `GET /api/v1/students` returns student PINs, which are stored unhashed.
+- Student PINs are stored unhashed (no longer returned by the API).

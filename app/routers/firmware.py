@@ -31,7 +31,7 @@ from auth import (
 from config import DEFAULT_DEVICE_SUBJECT, DEVICE_TOKEN_SECRET, PUBLIC_BASE_URL
 from database import supabase
 from services import images, stt, tts
-from services.ai import SUBJECT_PROMPTS, ask_ai
+from services.ai import SUBJECT_PROMPTS, ask_ai_detailed
 from services.audio import (
     FRAME_MS,
     SAMPLE_RATE,
@@ -427,7 +427,8 @@ class VoiceSession:
 
             await self.send_json({"type": "llm", "emotion": "thinking", "session_id": self.session_id})
             picture_note = await self.prepare_picture(question)
-            answer = await asyncio.to_thread(ask_ai, question, self.subject, picture_note)
+            reply = await asyncio.to_thread(ask_ai_detailed, question, self.subject, picture_note)
+            answer = reply.text
             latency_ms = int((time.monotonic() - started) * 1000)
 
             if self.subject == "kiswahili" or detect_language(answer) == "sw":
@@ -445,6 +446,7 @@ class VoiceSession:
                 strand_id=extract_strand(answer),
                 answer=answer,
                 latency_ms=latency_ms,
+                ai_model=reply.model,
             ))
             self.background.add(job)
             job.add_done_callback(self.background.discard)

@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from datetime import datetime, timezone
 from auth import require_device
-from services.ai import ask_ai, SUBJECT_STRANDS, _science_strands
+from services.ai import ask_ai_detailed, SUBJECT_STRANDS, _science_strands
 from services.content_loader import find_diagram_for_strand, detect_language
 from services.tutor import extract_strand, log_interaction
 
@@ -28,7 +28,8 @@ class AskResponse(BaseModel):
 def ask(request: AskRequest, device: dict = Depends(require_device)):
     start_time = datetime.now(timezone.utc)
 
-    answer = ask_ai(request.question, subject=request.subject)
+    reply = ask_ai_detailed(request.question, subject=request.subject)
+    answer = reply.text
     strand_id = extract_strand(answer)
     detected_lang = detect_language(request.question)
 
@@ -53,6 +54,7 @@ def ask(request: AskRequest, device: dict = Depends(require_device)):
         strand_id=strand_id,
         answer=answer,
         latency_ms=latency_ms,
+        ai_model=reply.model,
     )
 
     return AskResponse(answer=answer, strand_detected=strand_id, diagrams=diagrams)

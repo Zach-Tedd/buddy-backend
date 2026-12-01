@@ -2,9 +2,9 @@
 import re
 from datetime import datetime, timezone
 
+from config import STORE_TRANSCRIPTS
 from database import supabase
-
-AI_MODEL = "deepseek-chat"
+from services.llm import MODEL
 
 
 def extract_strand(answer_text: str) -> str | None:
@@ -24,11 +24,6 @@ def extract_strand(answer_text: str) -> str | None:
     if code_title_pattern:
         return code_title_pattern.group(1)
 
-    all_numbers = re.findall(r"\b([A-Za-z]{0,3}\.?\d+\.\d+)\b", answer_text)
-    for num in all_numbers:
-        if not num.endswith(".0"):
-            return num
-
     strand_match = re.search(r"([Ss]trand|[Mm]ada)\s+(\d+\.\d+)", answer_text)
     if strand_match:
         return strand_match.group(2)
@@ -47,6 +42,7 @@ def log_interaction(
     strand_id: str | None,
     answer: str,
     latency_ms: int,
+    ai_model: str = MODEL,
 ) -> None:
     """Records an interaction and marks the device as seen. Never raises:
     a logging failure must not cost the student their answer."""
@@ -55,15 +51,18 @@ def log_interaction(
             "device_id": device["id"],
             "student_id": student_id,
             "org_id": device["org_id"],
-            "transcript": question,
+            # Learners' words are kept only once consent allows it. The
+            # columns get empty strings rather than NULL so older schemas
+            # with NOT NULL constraints keep accepting the row.
+            "transcript": question if STORE_TRANSCRIPTS else "",
             "language_detected": language,
             "interaction_type": "qa",
             "subject": subject,
             "grade": grade,
             "strand_id": strand_id,
-            "response_text": answer,
+            "response_text": answer if STORE_TRANSCRIPTS else "",
             "response_latency_ms": latency_ms,
-            "ai_model": AI_MODEL,
+            "ai_model": ai_model,
         }).execute()
 
         supabase.table("devices").update(
