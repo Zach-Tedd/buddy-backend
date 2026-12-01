@@ -4,7 +4,10 @@
   "grade": 7,
   "strand_id": "2.0",
   "sub_strand_id": "2.1",
-  "title": "Mixtures",
+  "title": {
+    "en": "Mixtures",
+    "sw": "Michanganyiko"
+  },
   "review": {
     "status": "draft",
     "sw_status": "draft",

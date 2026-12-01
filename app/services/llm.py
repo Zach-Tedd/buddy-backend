@@ -44,6 +44,7 @@ class Provider:
 class Reply:
     text: str
     model: str
+    strand_id: str | None = None   # sub-strand the answer taught, if known
 
 
 def parse_fallbacks(spec: str, env=os.environ) -> list[tuple[str, str, str]]:
