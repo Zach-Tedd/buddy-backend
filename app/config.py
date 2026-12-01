@@ -64,9 +64,10 @@ if TTS_PROVIDER == "azure" and not (AZURE_SPEECH_KEY and AZURE_SPEECH_REGION):
     raise ValueError("TTS_PROVIDER=azure needs AZURE_SPEECH_KEY and AZURE_SPEECH_REGION.")
 
 # --- Learner privacy ---------------------------------------------------------
-# Buddy talks to children. Their words are only stored when this is switched
-# on, which must not happen before parental consent is in place. When off,
-# interactions are logged without the question or answer text.
+# Buddy talks to children. This is the master switch for storing their words:
+# when on, a learner's words are stored only if their own recorded consent
+# also allows it. When off, nothing is stored for anyone and interactions are
+# logged without the question or answer text.
 STORE_TRANSCRIPTS = _flag("STORE_TRANSCRIPTS", default=False)
 
 # Subject a voice session starts in. Students can switch by voice.

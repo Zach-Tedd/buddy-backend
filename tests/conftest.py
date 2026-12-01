@@ -20,27 +20,42 @@ for name in ("STORE_TRANSCRIPTS", "LLM_MODEL", "LLM_BASE_URL", "AZURE_SPEECH_KEY
 
 
 class FakeQuery:
-    """Records Supabase-style calls: table(...).insert(...).execute() etc."""
+    """Records Supabase-style calls: table(...).insert(...).execute() etc.
+    Selects return the rows given for the table (filters are not applied, so
+    tests give exactly the rows they need); inserts echo the row with an id."""
 
-    def __init__(self, recorder, table, fail=False):
-        self.recorder, self.table, self.fail = recorder, table, fail
+    def __init__(self, db, table):
+        self.db, self.table = db, table
+        self.op, self.payload = None, None
 
     def __getattr__(self, method):
         def call(*args, **kwargs):
-            self.recorder.append((self.table, method, args))
+            self.db.calls.append((self.table, method, args))
+            if method in ("select", "insert", "update", "upsert", "delete"):
+                self.op, self.payload = method, (args[0] if args else None)
             return self
         return call
 
     def execute(self):
-        if self.fail:
+        if self.db.fail:
             raise RuntimeError("secret connection details")
-        return type("Result", (), {"data": []})()
+        if self.op == "select":
+            rows = self.db.data.get(self.table, [])
+        elif self.op == "insert" and isinstance(self.payload, dict):
+            rows = [{"id": f"new-{self.table}", **self.payload}]
+        else:
+            rows = []
+        return type("Result", (), {"data": rows})()
 
 
 class FakeSupabase:
-    def __init__(self, fail=False):
+    def __init__(self, fail=False, data=None):
         self.calls = []
         self.fail = fail
+        self.data = data or {}
 
     def table(self, name):
-        return FakeQuery(self.calls, name, self.fail)
+        return FakeQuery(self, name)
+
+    def writes(self, table, method="insert"):
+        return [args[0] for t, m, args in self.calls if t == table and m == method]
