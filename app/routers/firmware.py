@@ -30,7 +30,7 @@ from auth import (
 )
 from config import DEFAULT_DEVICE_SUBJECT, DEVICE_TOKEN_SECRET, PUBLIC_BASE_URL
 from database import supabase
-from services import images, practice, stt, tts
+from services import images, learners, practice, sessions, stt, tts
 from services.ai import SUBJECT_PROMPTS, ask_ai_detailed
 from services.audio import (
     FRAME_MS,
@@ -201,6 +201,14 @@ class VoiceSession:
         self.http_base = _http_base_url(ws)
         self.mcp_id = 0
         self.practice: practice.PracticeState | None = None
+        # Who is using the device (None = not signed in) and their consent.
+        self.learner: dict | None = None
+        self.consent: dict | None = None
+        self.awaiting_code = False
+        # The device_sessions row; a new one starts whenever the learner changes.
+        self.db_session: str | None = None
+        self.db_session_started = time.monotonic()
+        self.turns = 0
 
     # -- sending --
 
@@ -258,7 +266,33 @@ class VoiceSession:
 
     # -- receiving --
 
+    @property
+    def student_id(self) -> str | None:
+        return self.learner["id"] if self.learner else None
+
+    @property
+    def store_words(self) -> bool:
+        return learners.may_store_words(self.consent)
+
+    async def open_db_session(self):
+        self.db_session = await asyncio.to_thread(sessions.start, self.device)
+        self.db_session_started, self.turns = time.monotonic(), 0
+        if self.learner:
+            await asyncio.to_thread(sessions.attach_student, self.db_session, self.learner["id"])
+
+    async def close_db_session(self):
+        await asyncio.to_thread(
+            sessions.end, self.db_session,
+            int(time.monotonic() - self.db_session_started), self.turns,
+        )
+
     async def run(self):
+        await self.open_db_session()
+        # A device given to one learner signs them in automatically.
+        learner, consent = await asyncio.to_thread(learners.learner_for_device, self.device)
+        if learner:
+            self.learner, self.consent = learner, consent
+            await asyncio.to_thread(sessions.attach_student, self.db_session, learner["id"])
         try:
             while not self.closing:
                 try:
@@ -282,6 +316,7 @@ class VoiceSession:
                 await self.ws.close()
             except Exception:
                 pass
+            await self.close_db_session()
 
     async def on_text(self, raw: str):
         try:
@@ -427,19 +462,77 @@ class VoiceSession:
                 self.log_practice(state, turn, said)
             if turn.done:
                 self.practice = None
+                if self.learner and state.answered:
+                    self.background_job(
+                        sessions.update_progress, self.learner, state.subject, state.grade,
+                        state.sub_strand_id, state.title,
+                    )
         await self.speak(turn.say, language, display=turn.show)
         return language
 
     def log_practice(self, state: "practice.PracticeState", turn: "practice.Turn", said: str):
-        job = asyncio.create_task(asyncio.to_thread(
+        self.background_job(
             log_practice_event,
             device=self.device, subject=state.subject, grade=state.grade,
             sub_strand_id=state.sub_strand_id, item_id=turn.result_item_id,
             outcome=turn.result, hints_used=turn.hints_used, response=said,
-            language=state.language,
-        ))
+            language=state.language, student_id=self.student_id,
+            session_id=self.db_session, store_words=self.store_words,
+        )
+
+    def background_job(self, fn, *args, **kwargs):
+        """Runs a blocking database write without delaying the learner. Jobs
+        run in order, so progress is updated after the attempts it counts."""
+        previous = getattr(self, "_last_job", None)
+
+        async def run():
+            if previous is not None:
+                try:
+                    await previous
+                except Exception:
+                    pass
+            await asyncio.to_thread(fn, *args, **kwargs)
+
+        job = asyncio.create_task(run())
+        self._last_job = job
         self.background.add(job)
         job.add_done_callback(self.background.discard)
+
+    async def sign_in_turn(self, said: str) -> str:
+        """Signs a learner in from the code on their card."""
+        language = "sw" if detect_language(said) == "sw" else "en"
+        code = learners.extract_code(said)
+        if not code:
+            key = "invalid" if self.awaiting_code else "ask_code"
+            self.awaiting_code = not self.awaiting_code
+            await self.speak(learners.message(key, language), language)
+            return language
+
+        self.awaiting_code = False
+        learner, consent, problem = await asyncio.to_thread(learners.sign_in, code, self.device)
+        if problem:
+            await self.speak(learners.message(problem, language), language)
+            return language
+
+        # A new learner gets a fresh session, so each session row is one learner.
+        self.practice = None
+        await self.close_db_session()
+        self.learner, self.consent = learner, consent
+        await self.open_db_session()
+        if learner.get("preferred_language") in ("en", "sw"):
+            language = learner["preferred_language"]
+        await self.speak(learners.message("welcome", language, name=learner["first_name"]), language)
+        return language
+
+    async def sign_out_turn(self, said: str) -> str:
+        language = "sw" if detect_language(said) == "sw" else "en"
+        name = self.learner["first_name"]
+        self.practice = None
+        await self.close_db_session()
+        self.learner, self.consent = None, None
+        await self.open_db_session()
+        await self.speak(learners.message("signed_out", language, name=name), language)
+        return language
 
     async def handle_turn(self, pcm: bytes):
         started = time.monotonic()
@@ -451,6 +544,18 @@ class VoiceSession:
                 return  # noise, not speech
 
             await self.send_json({"type": "stt", "text": question, "session_id": self.session_id})
+
+            self.turns += 1
+
+            if self.awaiting_code or learners.is_sign_in_request(question):
+                spoke = True
+                language = await self.sign_in_turn(question)
+                return
+
+            if self.learner and learners.is_sign_out_request(question):
+                spoke = True
+                language = await self.sign_out_turn(question)
+                return
 
             if self.practice or practice.is_practice_request(question):
                 spoke = True
@@ -478,7 +583,7 @@ class VoiceSession:
             job = asyncio.create_task(asyncio.to_thread(
                 log_interaction,
                 device=self.device,
-                student_id=None,
+                student_id=self.student_id,
                 question=question,
                 language=detect_language(question),
                 subject=self.subject,
@@ -487,6 +592,8 @@ class VoiceSession:
                 answer=answer,
                 latency_ms=latency_ms,
                 ai_model=reply.model,
+                session_id=self.db_session,
+                store_words=self.store_words,
             ))
             self.background.add(job)
             job.add_done_callback(self.background.discard)

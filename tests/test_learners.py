@@ -1,8 +1,14 @@
+import asyncio
 import random
 
 import pytest
+from fastapi.testclient import TestClient
 
+import main
+from auth import require_device
 from conftest import FakeSupabase
+from routers import firmware
+from routers import practice as practice_router
 from services import learners, sessions
 
 DEVICE = {"id": "dev-1", "org_id": "school-1", "device_id": "aa:bb", "mode": "shared"}
@@ -117,3 +123,64 @@ def test_update_progress_ignores_hint_steps(monkeypatch):
     assert row["subject"] == "mathematics"
     assert row["quiz_attempts_count"] == 3 and row["quiz_correct_count"] == 2
     assert level == row["mastery_level"] == "approaching"  # (1.0 + 0.6 + 0) / 3
+
+
+# ---------------------------------------------------------------- device flow
+
+def _voice(monkeypatch, users=(WANJIRU,), consents=(CONSENT,)):
+    _db(monkeypatch, users, consents)
+    monkeypatch.setattr(sessions, "supabase", FakeSupabase())
+    s = firmware.VoiceSession.__new__(firmware.VoiceSession)
+    s.device, s.subject, s.practice = DEVICE, "maths", None
+    s.learner = s.consent = s.db_session = None
+    s.awaiting_code, s.turns, s.db_session_started = False, 0, 0
+    s.background = set()
+    s.spoken = []
+
+    async def speak(text, language, display=None):
+        s.spoken.append((text, language))
+
+    s.speak = speak
+    return s
+
+
+def test_voice_sign_in_and_out(monkeypatch):
+    s = _voice(monkeypatch)
+    code = _code()
+
+    async def run():
+        await s.sign_in_turn("Sign in")
+        assert s.awaiting_code
+        await s.sign_in_turn(code)
+        await s.sign_out_turn("sign out")
+
+    asyncio.run(run())
+    assert "six numbers" in s.spoken[0][0]
+    assert s.spoken[1] == ("Karibu, Wanjiru! Tujifunze nini leo?", "sw")
+    assert "Goodbye, Wanjiru" in s.spoken[2][0] and s.learner is None
+
+
+def test_voice_sign_in_without_consent_stays_anonymous(monkeypatch):
+    s = _voice(monkeypatch, consents=())
+    asyncio.run(s.sign_in_turn(f"my code is {_code()}"))
+    assert s.learner is None and "parent" in s.spoken[0][0]
+
+
+# ---------------------------------------------------------------- practice API
+
+def test_practice_api_with_a_learner_card(monkeypatch):
+    _db(monkeypatch, [WANJIRU], [CONSENT])
+    logged = []
+    monkeypatch.setattr(practice_router, "log_practice_event", lambda **kw: logged.append(kw))
+    monkeypatch.setattr(sessions, "supabase", FakeSupabase())
+    main.app.dependency_overrides[require_device] = lambda: DEVICE
+    try:
+        client = TestClient(main.app)
+        bad = client.post("/api/v1/practice/start", json={"learner_code": "123456"})
+        assert bad.status_code == 403
+        start = client.post("/api/v1/practice/start",
+                            json={"subject": "maths", "learner_code": _code()}).json()
+        client.post(f"/api/v1/practice/{start['session_id']}/answer", json={"response": "hint"})
+        assert logged[0]["student_id"] == "stu-1" and logged[0]["store_words"] is False
+    finally:
+        main.app.dependency_overrides.clear()

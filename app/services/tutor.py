@@ -2,7 +2,6 @@
 import re
 from datetime import datetime, timezone
 
-from config import STORE_TRANSCRIPTS
 from database import supabase
 from services.llm import MODEL
 
@@ -53,24 +52,28 @@ def log_interaction(
     answer: str,
     latency_ms: int,
     ai_model: str = MODEL,
+    session_id: str | None = None,
+    store_words: bool = False,
 ) -> None:
-    """Records an interaction and marks the device as seen. Never raises:
-    a logging failure must not cost the student their answer."""
+    """Records an interaction and marks the device as seen. The learner's
+    words are kept only when `store_words` is true (see
+    learners.may_store_words). Never raises: a logging failure must not cost
+    the student their answer."""
     try:
         supabase.table("interactions").insert({
+            "session_id": session_id,
             "device_id": device["id"],
             "student_id": student_id,
             "org_id": device["org_id"],
-            # Learners' words are kept only once consent allows it. The
-            # columns get empty strings rather than NULL so older schemas
-            # with NOT NULL constraints keep accepting the row.
-            "transcript": question if STORE_TRANSCRIPTS else "",
+            # Learners' words are kept only when consent allows it. The
+            # columns are NOT NULL, so they get empty strings otherwise.
+            "transcript": question if store_words else "",
             "language_detected": language,
             "interaction_type": "qa",
             "subject": db_subject(subject),
             "grade": grade,
             "strand_id": strand_id,
-            "response_text": answer if STORE_TRANSCRIPTS else "",
+            "response_text": answer if store_words else "",
             "response_latency_ms": latency_ms,
             "ai_model": ai_model,
         }).execute()
@@ -94,10 +97,14 @@ def log_practice_event(
     hints_used: int,
     response: str,
     language: str,
+    student_id: str | None = None,
+    session_id: str | None = None,
+    store_words: bool = False,
 ) -> None:
     """Records one practice attempt in quiz_attempts: the item, whether it
     was right, the credit earned and how many hints were needed. The
-    learner's own words are kept only when consent allows. Never raises."""
+    learner's own words are kept only when `store_words` is true. Never
+    raises."""
     from services import curriculum, practice  # local: avoids an import cycle
 
     try:
@@ -105,7 +112,8 @@ def log_practice_event(
         item = next((i for i in content.get("items", []) if i["id"] == item_id), {})
         correct = outcome == "correct"
         supabase.table("quiz_attempts").insert({
-            "student_id": None,
+            "student_id": student_id,
+            "session_id": session_id,
             "org_id": device["org_id"],
             "subject": db_subject(subject),
             "grade": grade,
@@ -114,7 +122,7 @@ def log_practice_event(
             # Buddy's question, not learner words.
             "question_text": practice.question_text(item, "en") if item else item_id,
             "question_type": QUESTION_TYPES.get(item.get("type"), "short_answer"),
-            "student_answer": response if STORE_TRANSCRIPTS else "",
+            "student_answer": response if store_words else "",
             "correct_answer": practice.answer_text(item, "en") if item else "",
             "is_correct": correct,
             "score": practice.CREDIT.get(hints_used, 0.2) if correct else 0,
