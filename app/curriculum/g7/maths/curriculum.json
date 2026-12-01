@@ -1,0 +1,711 @@
+{
+  "schema_version": 1,
+  "subject": "maths",
+  "grade": 7,
+  "title": "Mathematics",
+  "source": {
+    "document": "KICD Junior School Curriculum Design: Mathematics, Grade 7 (first published 2022, revised 2024)",
+    "url": "https://kicd.ac.ke/wp-content/uploads/2024/06/Mathematics-Grade-7-Design-Formated-April-2024.pdf",
+    "checked_on": "2026-12-01"
+  },
+  "total_lessons": 150,
+  "strands": [
+    {
+      "id": "1.0",
+      "title": "Numbers",
+      "sub_strands": [
+        {
+          "id": "1.1",
+          "title": "Whole Numbers",
+          "lessons": 20,
+          "outcomes": [
+            {
+              "id": "1.1.a",
+              "text": "use place value and total value of digits up to hundreds of millions in real life"
+            },
+            {
+              "id": "1.1.b",
+              "text": "read and write numbers in symbols up to hundreds of millions in real life situations"
+            },
+            {
+              "id": "1.1.c",
+              "text": "read and write numbers in words up to millions for fluency"
+            },
+            {
+              "id": "1.1.d",
+              "text": "round off numbers up to the nearest hundreds of millions in real life situations"
+            },
+            {
+              "id": "1.1.e",
+              "text": "classify natural numbers as even, odd and prime in different situations"
+            },
+            {
+              "id": "1.1.f",
+              "text": "apply operations of whole numbers in real life situations"
+            },
+            {
+              "id": "1.1.g",
+              "text": "identify number sequence in different situations"
+            },
+            {
+              "id": "1.1.h",
+              "text": "create number sequence for playing number games"
+            },
+            {
+              "id": "1.1.i",
+              "text": "appreciate use of whole numbers in real life situations"
+            }
+          ],
+          "inquiry_questions": [
+            "Why do we write numbers in words and/or symbols?",
+            "Where do we write numbers in words or symbols?"
+          ]
+        },
+        {
+          "id": "1.2",
+          "title": "Factors",
+          "lessons": 7,
+          "outcomes": [
+            {
+              "id": "1.2.a",
+              "text": "test divisibility of numbers by 2, 3, 4, 5, 6, 8, 9, 10 and 11 in different situations"
+            },
+            {
+              "id": "1.2.b",
+              "text": "express composite numbers as a product of prime factors in different situations"
+            },
+            {
+              "id": "1.2.c",
+              "text": "work out the Greatest Common Divisor (GCD) and the Least Common Multiples (LCM) of numbers by factor method in different situations"
+            },
+            {
+              "id": "1.2.d",
+              "text": "apply the Greatest Common Divisor (GCD) and the Least Common Multiples (LCM) in real life situations"
+            },
+            {
+              "id": "1.2.e",
+              "text": "reflect on use of factors in real life situations"
+            }
+          ],
+          "inquiry_questions": [
+            "Where do we use factors in day to day activities?",
+            "How do we use factors in day to day activities?",
+            "How do we apply the GCD and the LCM in day to day activities?"
+          ]
+        },
+        {
+          "id": "1.3",
+          "title": "Fractions",
+          "lessons": 9,
+          "outcomes": [
+            {
+              "id": "1.3.a",
+              "text": "compare fractions in different situations"
+            },
+            {
+              "id": "1.3.b",
+              "text": "add fractions in different situations"
+            },
+            {
+              "id": "1.3.c",
+              "text": "subtract fractions in different situations"
+            },
+            {
+              "id": "1.3.d",
+              "text": "multiply fractions by a whole number, fraction and a mixed number in real life situations"
+            },
+            {
+              "id": "1.3.e",
+              "text": "identify the reciprocals of fractions in different situations"
+            },
+            {
+              "id": "1.3.f",
+              "text": "divide fractions by a whole number, fraction and a mixed fraction in real life situations"
+            },
+            {
+              "id": "1.3.g",
+              "text": "divide a whole number by fractions in different situations"
+            },
+            {
+              "id": "1.3.h",
+              "text": "identify number sequence involving fractions in different situations"
+            },
+            {
+              "id": "1.3.i",
+              "text": "create number sequence involving fractions for playing number games"
+            },
+            {
+              "id": "1.3.j",
+              "text": "recognise use of fractions in real life situations"
+            }
+          ],
+          "inquiry_questions": [
+            "How do we use fractions in daily activities?",
+            "Where do we use fractions in daily activities?"
+          ]
+        },
+        {
+          "id": "1.4",
+          "title": "Decimals",
+          "lessons": 6,
+          "outcomes": [
+            {
+              "id": "1.4.a",
+              "text": "identify the place value and the total value of digits in decimals in real life"
+            },
+            {
+              "id": "1.4.b",
+              "text": "multiply decimals by a whole number and by a decimal in real life situations"
+            },
+            {
+              "id": "1.4.c",
+              "text": "divide decimals by a whole number and by a decimal in real life situations"
+            },
+            {
+              "id": "1.4.d",
+              "text": "recognise use of decimals in real life situations"
+            }
+          ],
+          "inquiry_questions": [
+            "Where are decimals applicable in real life?",
+            "How do you use decimals in daily activities?"
+          ]
+        },
+        {
+          "id": "1.5",
+          "title": "Squares and Square Roots",
+          "lessons": 5,
+          "outcomes": [
+            {
+              "id": "1.5.a",
+              "text": "determine the squares of whole numbers, fractions and decimals by multiplication in different situations"
+            },
+            {
+              "id": "1.5.b",
+              "text": "determine the square roots of whole numbers, fractions and decimals of perfect squares in different situations"
+            },
+            {
+              "id": "1.5.c",
+              "text": "appreciate use of squares and square roots in real life situations"
+            }
+          ],
+          "inquiry_questions": [
+            "Where do we apply squares and square roots in daily activities?",
+            "How do we apply squares and square roots in daily activities?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.0",
+      "title": "Algebra",
+      "sub_strands": [
+        {
+          "id": "2.1",
+          "title": "Algebraic Expressions",
+          "lessons": 5,
+          "outcomes": [
+            {
+              "id": "2.1.a",
+              "text": "form algebraic expressions from real life situations"
+            },
+            {
+              "id": "2.1.b",
+              "text": "form algebraic expressions from simple algebraic statements in real life situations"
+            },
+            {
+              "id": "2.1.c",
+              "text": "simplify algebraic expressions in real life situations"
+            },
+            {
+              "id": "2.1.d",
+              "text": "appreciate use of algebraic expressions in real life"
+            }
+          ],
+          "inquiry_questions": [
+            "How do we use algebraic expressions in daily activities?"
+          ]
+        },
+        {
+          "id": "2.2",
+          "title": "Linear Equations",
+          "lessons": 6,
+          "outcomes": [
+            {
+              "id": "2.2.a",
+              "text": "form linear equations in one unknown in different situations"
+            },
+            {
+              "id": "2.2.b",
+              "text": "solve linear equations in one unknown in different situations"
+            },
+            {
+              "id": "2.2.c",
+              "text": "apply linear equations in one unknown to real life situations"
+            },
+            {
+              "id": "2.2.d",
+              "text": "reflect on use of linear equations in real life situations"
+            }
+          ],
+          "inquiry_questions": [
+            "How do we use linear equations in real life?",
+            "Why do we use linear equations in real life?"
+          ]
+        },
+        {
+          "id": "2.3",
+          "title": "Linear Inequalities",
+          "lessons": 8,
+          "outcomes": [
+            {
+              "id": "2.3.a",
+              "text": "apply inequality symbols to inequality statements in learning situations"
+            },
+            {
+              "id": "2.3.b",
+              "text": "form simple linear inequalities in one unknown in different situations"
+            },
+            {
+              "id": "2.3.c",
+              "text": "illustrate simple inequalities on a number line"
+            },
+            {
+              "id": "2.3.d",
+              "text": "form compound inequality statements in one unknown in different situations"
+            },
+            {
+              "id": "2.3.e",
+              "text": "illustrate compound inequalities in one unknown on a number line"
+            },
+            {
+              "id": "2.3.f",
+              "text": "appreciate use of linear inequalities in real life"
+            }
+          ],
+          "inquiry_questions": [
+            "How do we use linear inequalities in real life?",
+            "Why do we use linear inequalities in real life?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.0",
+      "title": "Measurements",
+      "sub_strands": [
+        {
+          "id": "3.1",
+          "title": "Pythagorean Relationship",
+          "lessons": 4,
+          "outcomes": [
+            {
+              "id": "3.1.a",
+              "text": "recognize the sides of a right-angled triangle in different situations"
+            },
+            {
+              "id": "3.1.b",
+              "text": "identify Pythagorean relationship in different situations"
+            },
+            {
+              "id": "3.1.c",
+              "text": "apply Pythagorean relationship to real life situations"
+            },
+            {
+              "id": "3.1.d",
+              "text": "promote use of Pythagoras Theorem in real life situations"
+            }
+          ],
+          "inquiry_questions": [
+            "How do we use Pythagorean relationship in real life situations?"
+          ]
+        },
+        {
+          "id": "3.2",
+          "title": "Length",
+          "lessons": 6,
+          "outcomes": [
+            {
+              "id": "3.2.a",
+              "text": "convert units of length from one form to another involving cm, dm, m, Dm, Hm in learning situations"
+            },
+            {
+              "id": "3.2.b",
+              "text": "perform operations involving units of length in different situations"
+            },
+            {
+              "id": "3.2.c",
+              "text": "work out the perimeter of plane figures in different situations"
+            },
+            {
+              "id": "3.2.d",
+              "text": "work out the circumference of circles in different situations"
+            },
+            {
+              "id": "3.2.e",
+              "text": "promote use of length in real life situations"
+            }
+          ],
+          "inquiry_questions": [
+            "Why do we use different units of measuring length?",
+            "How do we measure the perimeter of different objects?"
+          ]
+        },
+        {
+          "id": "3.3",
+          "title": "Area",
+          "lessons": 8,
+          "outcomes": [
+            {
+              "id": "3.3.a",
+              "text": "identify square metre (m2), acres and hectares as units of measuring area"
+            },
+            {
+              "id": "3.3.b",
+              "text": "work out the area of rectangle, parallelogram, rhombus and trapezium in different situations"
+            },
+            {
+              "id": "3.3.c",
+              "text": "work out the area of circles in different situations"
+            },
+            {
+              "id": "3.3.d",
+              "text": "calculate the area of borders and combined shapes in real life situations"
+            },
+            {
+              "id": "3.3.e",
+              "text": "recognise use of area in real life situations"
+            }
+          ],
+          "inquiry_questions": [
+            "What are plane figures?",
+            "How do we work out the areas of plane figures?"
+          ]
+        },
+        {
+          "id": "3.4",
+          "title": "Volume and Capacity",
+          "lessons": 8,
+          "outcomes": [
+            {
+              "id": "3.4.a",
+              "text": "identify metre cube (m3) as a unit of volume in measurements"
+            },
+            {
+              "id": "3.4.b",
+              "text": "convert metre cube (m3) into centimeter cube (cm3) and vice versa in different situations"
+            },
+            {
+              "id": "3.4.c",
+              "text": "work out the volume of cubes, cuboids and cylinder in different situations"
+            },
+            {
+              "id": "3.4.d",
+              "text": "identify the relationship between cm3, m3 and litres in real life situations"
+            },
+            {
+              "id": "3.4.e",
+              "text": "relate volume to capacity in real life situations"
+            },
+            {
+              "id": "3.4.f",
+              "text": "work out the capacity of containers in real life situations"
+            },
+            {
+              "id": "3.4.g",
+              "text": "promote use of volume and capacity in real life situations"
+            }
+          ],
+          "inquiry_questions": [
+            "Where do we use volume and capacity in daily activities?",
+            "Why do we measure volume?"
+          ]
+        },
+        {
+          "id": "3.5",
+          "title": "Time, Distance and Speed",
+          "lessons": 8,
+          "outcomes": [
+            {
+              "id": "3.5.a",
+              "text": "identify units of measuring time in real life situations"
+            },
+            {
+              "id": "3.5.b",
+              "text": "convert units of time from one form to another in learning situations"
+            },
+            {
+              "id": "3.5.c",
+              "text": "convert units of measuring distance in learning situations"
+            },
+            {
+              "id": "3.5.d",
+              "text": "identify speed as distance covered per unit time in different situations"
+            },
+            {
+              "id": "3.5.e",
+              "text": "work out speed in km/h and m/s in real life situations"
+            },
+            {
+              "id": "3.5.f",
+              "text": "convert units of speed from kilometers per hour (km/h) to meters per second (m/s) and vice versa in real life situations"
+            },
+            {
+              "id": "3.5.g",
+              "text": "reflect on use of time, distance and speed in real life situations"
+            }
+          ],
+          "inquiry_questions": [
+            "Why do we relate distance, time and speed?",
+            "What is the importance of speed in daily activities?"
+          ]
+        },
+        {
+          "id": "3.6",
+          "title": "Temperature",
+          "lessons": 6,
+          "outcomes": [
+            {
+              "id": "3.6.a",
+              "text": "describe the temperature conditions of the immediate environment as either warm, hot or cold"
+            },
+            {
+              "id": "3.6.b",
+              "text": "compare temperature using hotter, warmer, colder and same as in different situations"
+            },
+            {
+              "id": "3.6.c",
+              "text": "identify units of measuring temperature as degree Celsius and Kelvin in different situations"
+            },
+            {
+              "id": "3.6.d",
+              "text": "convert units of measuring temperature from degree Celsius to Kelvin and vice-versa"
+            },
+            {
+              "id": "3.6.e",
+              "text": "work out temperature in degree Celsius and Kelvin in real life situations"
+            },
+            {
+              "id": "3.6.f",
+              "text": "use IT devices or other resources to read temperature conditions of different places"
+            },
+            {
+              "id": "3.6.g",
+              "text": "recognise temperature changes in the environment"
+            }
+          ],
+          "inquiry_questions": [
+            "How does temperature affect our everyday lives?",
+            "How do we measure temperature?"
+          ]
+        },
+        {
+          "id": "3.7",
+          "title": "Money",
+          "lessons": 14,
+          "outcomes": [
+            {
+              "id": "3.7.a",
+              "text": "work out profit and loss in real life situations"
+            },
+            {
+              "id": "3.7.b",
+              "text": "calculate the percentage profit and loss in different situations"
+            },
+            {
+              "id": "3.7.c",
+              "text": "calculate discount and percentage discount of different goods and services"
+            },
+            {
+              "id": "3.7.d",
+              "text": "calculate commission and percentage commission in real life situations"
+            },
+            {
+              "id": "3.7.e",
+              "text": "interpret bills at home"
+            },
+            {
+              "id": "3.7.f",
+              "text": "prepare bills in real life situations"
+            },
+            {
+              "id": "3.7.g",
+              "text": "work out postal charges in real life situations"
+            },
+            {
+              "id": "3.7.h",
+              "text": "identify mobile money services for different transactions"
+            },
+            {
+              "id": "3.7.i",
+              "text": "work out mobile money transactions in real life situations"
+            },
+            {
+              "id": "3.7.j",
+              "text": "use IT devices or other resources to learn more on money transactions"
+            },
+            {
+              "id": "3.7.k",
+              "text": "recognise use of money in day to day activities"
+            }
+          ],
+          "inquiry_questions": [
+            "Why do we use money in daily activities?",
+            "What considerations would we make when buying or selling?",
+            "What is involved in mobile money transactions?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4.0",
+      "title": "Geometry",
+      "sub_strands": [
+        {
+          "id": "4.1",
+          "title": "Angles",
+          "lessons": 8,
+          "outcomes": [
+            {
+              "id": "4.1.a",
+              "text": "relate different types of angles on a straight line in real life situations"
+            },
+            {
+              "id": "4.1.b",
+              "text": "solve angles at a point in learning situations"
+            },
+            {
+              "id": "4.1.c",
+              "text": "relate angles on a transversal in different situations"
+            },
+            {
+              "id": "4.1.d",
+              "text": "solve angles in a parallelogram in different situations"
+            },
+            {
+              "id": "4.1.e",
+              "text": "identify angle properties of polygons up to hexagon in different situations"
+            },
+            {
+              "id": "4.1.f",
+              "text": "relate interior angles, exterior angles and the number of sides of a polygon up to hexagon in different situations"
+            },
+            {
+              "id": "4.1.g",
+              "text": "solve angles and sides of polygons up to hexagon in learning situations"
+            },
+            {
+              "id": "4.1.h",
+              "text": "reflect on use of angles in objects within the environment"
+            }
+          ],
+          "inquiry_questions": [
+            "What are angles?",
+            "Where do we use angles in real life situations?"
+          ]
+        },
+        {
+          "id": "4.2",
+          "title": "Geometrical Constructions",
+          "lessons": 12,
+          "outcomes": [
+            {
+              "id": "4.2.a",
+              "text": "measure different angles in learning situations"
+            },
+            {
+              "id": "4.2.b",
+              "text": "bisect angles using a ruler and a pair of compasses only in learning situations"
+            },
+            {
+              "id": "4.2.c",
+              "text": "construct 90°, 45°, 60°, 30° and other angles that are multiples of 7.5° using a ruler and a pair of compasses only in learning situations"
+            },
+            {
+              "id": "4.2.d",
+              "text": "construct different triangles using a ruler and a pair of compasses only in different situations"
+            },
+            {
+              "id": "4.2.e",
+              "text": "construct circles using a ruler and a pair of compasses only in different situations"
+            },
+            {
+              "id": "4.2.f",
+              "text": "recognise use of geometric constructions of different shapes in objects"
+            }
+          ],
+          "inquiry_questions": [
+            "Where do we use geometric constructions in real life situations?",
+            "Why do we use geometric constructions?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5.0",
+      "title": "Data Handling and Probability",
+      "sub_strands": [
+        {
+          "id": "5.1",
+          "title": "Data Handling",
+          "lessons": 10,
+          "outcomes": [
+            {
+              "id": "5.1.a",
+              "text": "state the meaning of data in learning situation"
+            },
+            {
+              "id": "5.1.b",
+              "text": "collect data from different situations"
+            },
+            {
+              "id": "5.1.c",
+              "text": "draw frequency distribution table of data from different sources"
+            },
+            {
+              "id": "5.1.d",
+              "text": "determine suitable scale for graphs of data from different situations"
+            },
+            {
+              "id": "5.1.e",
+              "text": "draw pictographs of data from real life situations"
+            },
+            {
+              "id": "5.1.f",
+              "text": "draw bar graphs of data from different sources"
+            },
+            {
+              "id": "5.1.g",
+              "text": "interpret bar graphs of data from real life situations"
+            },
+            {
+              "id": "5.1.h",
+              "text": "draw pie charts of data from real life situations"
+            },
+            {
+              "id": "5.1.i",
+              "text": "interpret pie charts of data from real life situations"
+            },
+            {
+              "id": "5.1.j",
+              "text": "draw a line graph of data from different situations"
+            },
+            {
+              "id": "5.1.k",
+              "text": "interpret travel graphs from real life situations"
+            },
+            {
+              "id": "5.1.l",
+              "text": "promote use of data in real life situations"
+            }
+          ],
+          "inquiry_questions": [
+            "Why do we collect data?",
+            "How do we represent data?",
+            "How do we interpret data?"
+          ]
+        }
+      ]
+    }
+  ]
+}

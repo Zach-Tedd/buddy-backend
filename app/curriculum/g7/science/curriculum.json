@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "subject": "science",
+  "grade": 7,
+  "title": "Integrated Science",
+  "source": {
+    "document": "KICD Junior School Curriculum Design: Integrated Science, Grade 7 (revised 2024)",
+    "url": "https://kicd.ac.ke/wp-content/uploads/2024/06/Integrated-Science-Grade-7-Design-Formatted-April-2024.pdf",
+    "checked_on": "2026-12-01"
+  },
+  "total_lessons": 150,
+  "strands": [
+    {
+      "id": "1.0",
+      "title": "Scientific Investigation",
+      "sub_strands": [
+        {
+          "id": "1.1",
+          "title": "Introduction to Integrated Science",
+          "lessons": 12,
+          "outcomes": [
+            {
+              "id": "1.1.a",
+              "text": "outline the components of Integrated Science as a field of study"
+            },
+            {
+              "id": "1.1.b",
+              "text": "explain the importance of science in daily life"
+            },
+            {
+              "id": "1.1.c",
+              "text": "show interest in learning Integrated Science at junior school"
+            }
+          ],
+          "inquiry_questions": [
+            "How is the knowledge acquired in Integrated Science useful in daily life?"
+          ]
+        },
+        {
+          "id": "1.2",
+          "title": "Laboratory Safety",
+          "lessons": 14,
+          "outcomes": [
+            {
+              "id": "1.2.a",
+              "text": "identify common hazards and their symbols in the laboratory"
+            },
+            {
+              "id": "1.2.b",
+              "text": "explain causes of common accidents in the laboratory"
+            },
+            {
+              "id": "1.2.c",
+              "text": "describe First Aid measures for common laboratory accidents"
+            },
+            {
+              "id": "1.2.d",
+              "text": "appreciate the importance of safety in the laboratory and access to a healthy working environment"
+            }
+          ],
+          "inquiry_questions": [
+            "What causes accidents in the laboratory?",
+            "What safety measures should be considered while working in the laboratory?"
+          ]
+        },
+        {
+          "id": "1.3",
+          "title": "Laboratory Apparatus and Instruments",
+          "lessons": 16,
+          "outcomes": [
+            {
+              "id": "1.3.a",
+              "text": "describe the basic skills in science"
+            },
+            {
+              "id": "1.3.b",
+              "text": "use and care for apparatus and instruments in the laboratory"
+            },
+            {
+              "id": "1.3.c",
+              "text": "use the SI units for basic and derived quantities in science"
+            },
+            {
+              "id": "1.3.d",
+              "text": "appreciate consumer protection when handling different apparatus, instruments and other materials in day to day life"
+            }
+          ],
+          "inquiry_questions": [
+            "Why are basic skills in science important?",
+            "How are quantities in science expressed?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.0",
+      "title": "Mixtures, Elements and Compounds",
+      "sub_strands": [
+        {
+          "id": "2.1",
+          "title": "Mixtures",
+          "lessons": 18,
+          "outcomes": [
+            {
+              "id": "2.1.a",
+              "text": "separate homogeneous mixtures using appropriate methods"
+            },
+            {
+              "id": "2.1.b",
+              "text": "outline applications of separating homogeneous mixtures in day to day life"
+            },
+            {
+              "id": "2.1.c",
+              "text": "appreciate the use of different methods of separating mixtures in day-to-day life"
+            }
+          ],
+          "inquiry_questions": [
+            "How is separation of mixtures important in day-to-day life?"
+          ]
+        },
+        {
+          "id": "2.2",
+          "title": "Acids, Bases and Indicators",
+          "lessons": 22,
+          "outcomes": [
+            {
+              "id": "2.2.a",
+              "text": "identify acids and bases using a litmus paper"
+            },
+            {
+              "id": "2.2.b",
+              "text": "prepare an acid-base indicator from plant extracts"
+            },
+            {
+              "id": "2.2.c",
+              "text": "describe the physical properties of acids and bases"
+            },
+            {
+              "id": "2.2.d",
+              "text": "outline applications of acids, bases and indicators in real life"
+            },
+            {
+              "id": "2.2.e",
+              "text": "appreciate the uses of acids and bases in real life"
+            }
+          ],
+          "inquiry_questions": [
+            "Why are acids and bases important?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.0",
+      "title": "Living Things and their Environment",
+      "sub_strands": [
+        {
+          "id": "3.1",
+          "title": "Human Reproductive System",
+          "lessons": 16,
+          "outcomes": [
+            {
+              "id": "3.1.a",
+              "text": "identify parts of the male and female reproductive systems"
+            },
+            {
+              "id": "3.1.b",
+              "text": "describe functions of parts of the male and female reproductive system"
+            },
+            {
+              "id": "3.1.c",
+              "text": "describe the physical changes that take place in boys and girls during adolescence"
+            },
+            {
+              "id": "3.1.d",
+              "text": "develop a plan to manage developmental challenges during adolescence"
+            },
+            {
+              "id": "3.1.e",
+              "text": "appreciate that physical changes in boys and girls during adolescence have social and reproductive implications"
+            }
+          ],
+          "inquiry_questions": [
+            "What are the physical, social and emotional changes that take place during adolescence?",
+            "How are developmental changes managed during adolescence?"
+          ]
+        },
+        {
+          "id": "3.2",
+          "title": "Human Excretory System",
+          "lessons": 18,
+          "outcomes": [
+            {
+              "id": "3.2.a",
+              "text": "identify parts of human skin and their functions"
+            },
+            {
+              "id": "3.2.b",
+              "text": "identify parts of the urinary system and their functions"
+            },
+            {
+              "id": "3.2.c",
+              "text": "describe causes of kidney disorders"
+            },
+            {
+              "id": "3.2.d",
+              "text": "develop and maintain a daily log on activities that promote skin and kidney health"
+            },
+            {
+              "id": "3.2.e",
+              "text": "appreciate the need for a healthy lifestyle to promote kidney and skin health"
+            }
+          ],
+          "inquiry_questions": [
+            "What is the role of the excretory system?",
+            "How can a healthy excretory system be maintained?"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4.0",
+      "title": "Force and Energy",
+      "sub_strands": [
+        {
+          "id": "4.1",
+          "title": "Electrical Energy",
+          "lessons": 18,
+          "outcomes": [
+            {
+              "id": "4.1.a",
+              "text": "identify sources of electricity in the environment"
+            },
+            {
+              "id": "4.1.b",
+              "text": "connect simple electrical circuits to demonstrate the flow of electric current"
+            },
+            {
+              "id": "4.1.c",
+              "text": "identify common electrical appliances used in day to day life"
+            },
+            {
+              "id": "4.1.d",
+              "text": "identify safety measures observed when handling electrical appliances"
+            },
+            {
+              "id": "4.1.e",
+              "text": "appreciate the use of electricity in day to day life"
+            }
+          ],
+          "inquiry_questions": [
+            "What are the sources of electricity in the environment?",
+            "How is electricity used in day to day life?"
+          ]
+        },
+        {
+          "id": "4.2",
+          "title": "Magnetism",
+          "lessons": 16,
+          "outcomes": [
+            {
+              "id": "4.2.a",
+              "text": "demonstrate the properties of a magnet"
+            },
+            {
+              "id": "4.2.b",
+              "text": "classify materials as magnetic or non-magnetic"
+            },
+            {
+              "id": "4.2.c",
+              "text": "identify the uses of magnets in day-to-day life"
+            },
+            {
+              "id": "4.2.d",
+              "text": "appreciate the applications of magnets in day-to-day life"
+            }
+          ],
+          "inquiry_questions": [
+            "How are magnets used in day-to-day life?"
+          ]
+        }
+      ]
+    }
+  ]
+}

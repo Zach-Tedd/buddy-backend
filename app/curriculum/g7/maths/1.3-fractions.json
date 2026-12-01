@@ -1,0 +1,895 @@
+{
+  "schema_version": 1,
+  "subject": "maths",
+  "grade": 7,
+  "strand_id": "1.0",
+  "sub_strand_id": "1.3",
+  "title": "Fractions",
+  "review": {
+    "status": "draft",
+    "sw_status": "draft",
+    "notes": "Drafted for the pilot. Needs a Grade 7 Maths teacher review and a native Kiswahili review before use with learners."
+  },
+  "concepts": [
+    {
+      "id": "1.3.c1",
+      "outcome_ids": [
+        "1.3.a"
+      ],
+      "title": {
+        "en": "Comparing fractions",
+        "sw": "Kulinganisha sehemu"
+      },
+      "explain": {
+        "en": "To compare fractions, give them the same bottom number first. Then the one with the bigger top number is bigger. For 2/3 and 3/4, use twelfths: 2/3 is 8/12 and 3/4 is 9/12, so 3/4 is bigger.",
+        "sw": "Ili kulinganisha sehemu, zipe kwanza namba ile ile ya chini. Kisha ile yenye namba kubwa ya juu ndiyo kubwa. Kwa 2/3 na 3/4, tumia sehemu za kumi na mbili: 2/3 ni 8/12 na 3/4 ni 9/12, kwa hivyo 3/4 ni kubwa zaidi."
+      },
+      "example": {
+        "en": "If you cut one chapati into 4 pieces and another into 6, a quarter is bigger than a sixth: fewer pieces means bigger pieces.",
+        "sw": "Ukikata chapati moja vipande 4 na nyingine vipande 6, robo ni kubwa kuliko sehemu ya sita: vipande vichache ni vipande vikubwa."
+      },
+      "check": {
+        "question": {
+          "en": "Which is bigger, 1/4 or 1/6?",
+          "sw": "Ipi ni kubwa zaidi, 1/4 au 1/6?"
+        },
+        "answer": {
+          "en": "1/4",
+          "sw": "1/4"
+        }
+      }
+    },
+    {
+      "id": "1.3.c2",
+      "outcome_ids": [
+        "1.3.b",
+        "1.3.c"
+      ],
+      "title": {
+        "en": "Adding and subtracting fractions",
+        "sw": "Kujumlisha na kutoa sehemu"
+      },
+      "explain": {
+        "en": "You can only add or subtract fractions when the bottom numbers are the same. Find a number both bottoms go into, change each fraction, then add or subtract the top numbers. Keep the bottom number. For mixed numbers, change them to improper fractions first.",
+        "sw": "Unaweza kujumlisha au kutoa sehemu tu namba za chini zikiwa sawa. Tafuta namba ambayo namba zote za chini zinaigawanya, badilisha kila sehemu, kisha jumlisha au toa namba za juu. Namba ya chini haibadiliki. Kwa namba mchanganyiko, zibadilishe kwanza kuwa sehemu kubwa."
+      },
+      "example": {
+        "en": "Mama uses 1/2 kg of sugar on Monday and 1/3 kg on Tuesday. That is 3/6 + 2/6 = 5/6 kg.",
+        "sw": "Mama anatumia kilo 1/2 ya sukari Jumatatu na kilo 1/3 Jumanne. Hiyo ni 3/6 + 2/6 = kilo 5/6."
+      },
+      "check": {
+        "question": {
+          "en": "What is 1/4 + 2/4?",
+          "sw": "1/4 + 2/4 ni ngapi?"
+        },
+        "answer": {
+          "en": "3/4",
+          "sw": "3/4"
+        }
+      }
+    },
+    {
+      "id": "1.3.c3",
+      "outcome_ids": [
+        "1.3.d"
+      ],
+      "title": {
+        "en": "Multiplying fractions",
+        "sw": "Kuzidisha sehemu"
+      },
+      "explain": {
+        "en": "Multiply the top numbers together and the bottom numbers together, then simplify. A whole number is the same as that number over 1. Change mixed numbers to improper fractions before you multiply.",
+        "sw": "Zidisha namba za juu pamoja na namba za chini pamoja, kisha rahisisha. Namba nzima ni sawa na namba hiyo juu ya 1. Badilisha namba mchanganyiko kuwa sehemu kubwa kabla ya kuzidisha."
+      },
+      "example": {
+        "en": "3/4 of KES 200 is 3/4 × 200 = 600/4 = KES 150.",
+        "sw": "3/4 ya shilingi 200 ni 3/4 × 200 = 600/4 = shilingi 150."
+      },
+      "check": {
+        "question": {
+          "en": "What is 1/2 × 1/3?",
+          "sw": "1/2 × 1/3 ni ngapi?"
+        },
+        "answer": {
+          "en": "1/6",
+          "sw": "1/6"
+        }
+      }
+    },
+    {
+      "id": "1.3.c4",
+      "outcome_ids": [
+        "1.3.e"
+      ],
+      "title": {
+        "en": "Reciprocals",
+        "sw": "Kinyume cha sehemu"
+      },
+      "explain": {
+        "en": "The reciprocal of a fraction is the fraction turned upside down. The reciprocal of 3/5 is 5/3. A whole number like 4 is 4/1, so its reciprocal is 1/4. A number times its reciprocal always makes 1.",
+        "sw": "Kinyume cha sehemu ni sehemu hiyo ikigeuzwa juu chini. Kinyume cha 3/5 ni 5/3. Namba nzima kama 4 ni 4/1, kwa hivyo kinyume chake ni 1/4. Namba ikizidishwa na kinyume chake hupata 1 kila wakati."
+      },
+      "example": {
+        "en": "2/3 × 3/2 = 6/6 = 1, so 2/3 and 3/2 are reciprocals.",
+        "sw": "2/3 × 3/2 = 6/6 = 1, kwa hivyo 2/3 na 3/2 ni kinyume cha kila moja."
+      },
+      "check": {
+        "question": {
+          "en": "What is the reciprocal of 7?",
+          "sw": "Kinyume cha 7 ni nini?"
+        },
+        "answer": {
+          "en": "1/7",
+          "sw": "1/7"
+        }
+      }
+    },
+    {
+      "id": "1.3.c5",
+      "outcome_ids": [
+        "1.3.f",
+        "1.3.g"
+      ],
+      "title": {
+        "en": "Dividing with fractions",
+        "sw": "Kugawanya kwa sehemu"
+      },
+      "explain": {
+        "en": "To divide by a fraction, multiply by its reciprocal. So 3/4 ÷ 1/2 becomes 3/4 × 2/1. Dividing by a fraction smaller than 1 gives a bigger answer, because you are counting how many small parts fit in.",
+        "sw": "Ili kugawanya kwa sehemu, zidisha kwa kinyume chake. Kwa hivyo 3/4 ÷ 1/2 inakuwa 3/4 × 2/1. Kugawanya kwa sehemu iliyo chini ya 1 hutoa jibu kubwa zaidi, kwa sababu unahesabu vipande vidogo vingapi vinavyoingia."
+      },
+      "example": {
+        "en": "How many 1/2-litre packets can you fill from 6 litres of milk? 6 ÷ 1/2 = 6 × 2 = 12 packets.",
+        "sw": "Pakiti ngapi za lita 1/2 zinaweza kujazwa kwa lita 6 za maziwa? 6 ÷ 1/2 = 6 × 2 = pakiti 12."
+      },
+      "check": {
+        "question": {
+          "en": "What is 2 ÷ 1/4?",
+          "sw": "2 ÷ 1/4 ni ngapi?"
+        },
+        "answer": {
+          "en": "8",
+          "sw": "8"
+        }
+      }
+    },
+    {
+      "id": "1.3.c6",
+      "outcome_ids": [
+        "1.3.h",
+        "1.3.i"
+      ],
+      "title": {
+        "en": "Fraction sequences",
+        "sw": "Mfuatano wa sehemu"
+      },
+      "explain": {
+        "en": "In a sequence, find the rule that takes you from one number to the next. It may add the same fraction each time, or multiply by the same fraction. Use the rule to find the next number.",
+        "sw": "Katika mfuatano, tafuta kanuni inayokutoa kwenye namba moja hadi inayofuata. Inaweza kuongeza sehemu ile ile kila mara, au kuzidisha kwa sehemu ile ile. Tumia kanuni hiyo kupata namba inayofuata."
+      },
+      "example": {
+        "en": "1/2, 1, 1 1/2, 2 adds 1/2 each time, so the next number is 2 1/2.",
+        "sw": "1/2, 1, 1 1/2, 2 inaongeza 1/2 kila mara, kwa hivyo namba inayofuata ni 2 1/2."
+      },
+      "check": {
+        "question": {
+          "en": "What comes next: 1/4, 1/2, 3/4, ...?",
+          "sw": "Nini kinafuata: 1/4, 1/2, 3/4, ...?"
+        },
+        "answer": {
+          "en": "1",
+          "sw": "1"
+        }
+      }
+    }
+  ],
+  "worked_examples": [
+    {
+      "id": "1.3.w1",
+      "outcome_ids": [
+        "1.3.c"
+      ],
+      "problem": {
+        "en": "Work out 2 1/4 − 1 2/3.",
+        "sw": "Hesabu 2 1/4 − 1 2/3."
+      },
+      "steps": [
+        {
+          "en": "Change to improper fractions: 9/4 − 5/3.",
+          "sw": "Badilisha kuwa sehemu kubwa: 9/4 − 5/3."
+        },
+        {
+          "en": "Use twelfths: 27/12 − 20/12.",
+          "sw": "Tumia sehemu za kumi na mbili: 27/12 − 20/12."
+        },
+        {
+          "en": "Subtract the tops: 7/12.",
+          "sw": "Toa namba za juu: 7/12."
+        }
+      ],
+      "answer": "7/12"
+    },
+    {
+      "id": "1.3.w2",
+      "outcome_ids": [
+        "1.3.d"
+      ],
+      "problem": {
+        "en": "Work out 1 1/2 × 2/3.",
+        "sw": "Hesabu 1 1/2 × 2/3."
+      },
+      "steps": [
+        {
+          "en": "Change 1 1/2 to 3/2.",
+          "sw": "Badilisha 1 1/2 kuwa 3/2."
+        },
+        {
+          "en": "Multiply: 3/2 × 2/3 = 6/6.",
+          "sw": "Zidisha: 3/2 × 2/3 = 6/6."
+        },
+        {
+          "en": "Simplify: 6/6 = 1.",
+          "sw": "Rahisisha: 6/6 = 1."
+        }
+      ],
+      "answer": "1"
+    },
+    {
+      "id": "1.3.w3",
+      "outcome_ids": [
+        "1.3.f"
+      ],
+      "problem": {
+        "en": "Work out 2/5 ÷ 4.",
+        "sw": "Hesabu 2/5 ÷ 4."
+      },
+      "steps": [
+        {
+          "en": "The reciprocal of 4 is 1/4.",
+          "sw": "Kinyume cha 4 ni 1/4."
+        },
+        {
+          "en": "Multiply: 2/5 × 1/4 = 2/20.",
+          "sw": "Zidisha: 2/5 × 1/4 = 2/20."
+        },
+        {
+          "en": "Simplify: 2/20 = 1/10.",
+          "sw": "Rahisisha: 2/20 = 1/10."
+        }
+      ],
+      "answer": "1/10"
+    },
+    {
+      "id": "1.3.w4",
+      "outcome_ids": [
+        "1.3.j",
+        "1.3.d"
+      ],
+      "problem": {
+        "en": "A shamba of 12 acres has 2/3 planted with maize. How many acres of maize?",
+        "sw": "Shamba la ekari 12 lina 2/3 iliyopandwa mahindi. Ni ekari ngapi za mahindi?"
+      },
+      "steps": [
+        {
+          "en": "Find 1/3 of 12: 12 ÷ 3 = 4.",
+          "sw": "Tafuta 1/3 ya 12: 12 ÷ 3 = 4."
+        },
+        {
+          "en": "2/3 is two of those parts: 2 × 4 = 8.",
+          "sw": "2/3 ni sehemu mbili kati ya hizo: 2 × 4 = 8."
+        }
+      ],
+      "answer": "8 acres"
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "1.3.m1",
+      "description": "Thinks a bigger bottom number means a bigger fraction (1/6 > 1/4).",
+      "fix": {
+        "en": "A bigger bottom number means the whole is cut into more pieces, so each piece is smaller.",
+        "sw": "Namba kubwa ya chini ina maana kitu kimekatwa vipande vingi zaidi, kwa hivyo kila kipande ni kidogo zaidi."
+      }
+    },
+    {
+      "id": "1.3.m2",
+      "description": "Adds the bottom numbers as well as the top numbers (2/5 + 1/5 = 3/10).",
+      "fix": {
+        "en": "When the bottoms are the same, they stay the same. Only add the top numbers: fifths plus fifths are still fifths.",
+        "sw": "Namba za chini zikiwa sawa, hazibadiliki. Jumlisha namba za juu tu: sehemu za tano pamoja na sehemu za tano bado ni sehemu za tano."
+      }
+    },
+    {
+      "id": "1.3.m3",
+      "description": "Multiplies or divides mixed numbers without changing them to improper fractions first.",
+      "fix": {
+        "en": "Change a mixed number like 1 1/2 into 3/2 before multiplying or dividing.",
+        "sw": "Badilisha namba mchanganyiko kama 1 1/2 kuwa 3/2 kabla ya kuzidisha au kugawanya."
+      }
+    },
+    {
+      "id": "1.3.m4",
+      "description": "Multiplies straight across when dividing, or believes division always makes a number smaller.",
+      "fix": {
+        "en": "Dividing by a fraction means multiplying by its reciprocal. Dividing by a half doubles the number.",
+        "sw": "Kugawanya kwa sehemu ni kuzidisha kwa kinyume chake. Kugawanya kwa nusu huongeza namba mara mbili."
+      }
+    },
+    {
+      "id": "1.3.m5",
+      "description": "Thinks the reciprocal is the negative of the fraction.",
+      "fix": {
+        "en": "A reciprocal is the fraction turned upside down, not a minus sign. The reciprocal of 3/5 is 5/3.",
+        "sw": "Kinyume ni sehemu ikigeuzwa juu chini, si alama ya kutoa. Kinyume cha 3/5 ni 5/3."
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "1.3.i01",
+      "outcome_ids": [
+        "1.3.a"
+      ],
+      "type": "choice",
+      "difficulty": 1,
+      "prompt": {
+        "en": "Which is bigger: 1/6 or 1/4?",
+        "sw": "Ipi ni kubwa zaidi: 1/6 au 1/4?"
+      },
+      "say": {
+        "en": "Which is bigger: one sixth or one quarter?",
+        "sw": "Ipi ni kubwa zaidi: sehemu moja ya sita au robo?"
+      },
+      "choices": [
+        {
+          "label": "A",
+          "text": "1/6",
+          "misconception_id": "1.3.m1"
+        },
+        {
+          "label": "B",
+          "text": "1/4"
+        }
+      ],
+      "answer": "B",
+      "hints": [
+        {
+          "en": "Imagine one chapati cut into 6 pieces and another cut into 4.",
+          "sw": "Fikiria chapati moja iliyokatwa vipande 6 na nyingine vipande 4."
+        },
+        {
+          "en": "Fewer pieces means each piece is bigger.",
+          "sw": "Vipande vichache ina maana kila kipande ni kikubwa zaidi."
+        }
+      ]
+    },
+    {
+      "id": "1.3.i02",
+      "outcome_ids": [
+        "1.3.a"
+      ],
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": {
+        "en": "Which is bigger: 2/3 or 3/4?",
+        "sw": "Ipi ni kubwa zaidi: 2/3 au 3/4?"
+      },
+      "say": {
+        "en": "Which is bigger: two thirds or three quarters?",
+        "sw": "Ipi ni kubwa zaidi: theluthi mbili au robo tatu?"
+      },
+      "choices": [
+        {
+          "label": "A",
+          "text": "2/3"
+        },
+        {
+          "label": "B",
+          "text": "3/4"
+        }
+      ],
+      "answer": "B",
+      "hints": [
+        {
+          "en": "Change both fractions to twelfths.",
+          "sw": "Badilisha sehemu zote mbili kuwa sehemu za kumi na mbili."
+        },
+        {
+          "en": "2/3 is 8/12. What is 3/4 in twelfths?",
+          "sw": "2/3 ni 8/12. 3/4 ni ngapi kwa sehemu za kumi na mbili?"
+        }
+      ]
+    },
+    {
+      "id": "1.3.i03",
+      "outcome_ids": [
+        "1.3.b"
+      ],
+      "type": "choice",
+      "difficulty": 1,
+      "prompt": {
+        "en": "2/5 + 1/5 = ?",
+        "sw": "2/5 + 1/5 = ?"
+      },
+      "say": {
+        "en": "What is two fifths plus one fifth?",
+        "sw": "Sehemu mbili za tano jumlisha sehemu moja ya tano ni ngapi?"
+      },
+      "choices": [
+        {
+          "label": "A",
+          "text": "3/10",
+          "misconception_id": "1.3.m2"
+        },
+        {
+          "label": "B",
+          "text": "3/5"
+        }
+      ],
+      "answer": "B",
+      "hints": [
+        {
+          "en": "The bottom numbers are already the same.",
+          "sw": "Namba za chini tayari ziko sawa."
+        },
+        {
+          "en": "Fifths plus fifths are still fifths. Only add the tops.",
+          "sw": "Sehemu za tano pamoja na sehemu za tano bado ni sehemu za tano. Jumlisha namba za juu tu."
+        }
+      ]
+    },
+    {
+      "id": "1.3.i04",
+      "outcome_ids": [
+        "1.3.b"
+      ],
+      "type": "number",
+      "difficulty": 2,
+      "prompt": {
+        "en": "1/2 + 1/3 = ?",
+        "sw": "1/2 + 1/3 = ?"
+      },
+      "say": {
+        "en": "What is one half plus one third?",
+        "sw": "Nusu jumlisha theluthi moja ni ngapi?"
+      },
+      "answer": "5/6",
+      "accept": [
+        "5/6"
+      ],
+      "hints": [
+        {
+          "en": "Find a number that both 2 and 3 go into.",
+          "sw": "Tafuta namba ambayo 2 na 3 zote zinaigawanya."
+        },
+        {
+          "en": "Use sixths: 1/2 is 3/6 and 1/3 is 2/6.",
+          "sw": "Tumia sehemu za sita: 1/2 ni 3/6 na 1/3 ni 2/6."
+        },
+        {
+          "en": "Now add the sixths.",
+          "sw": "Sasa jumlisha sehemu za sita."
+        }
+      ]
+    },
+    {
+      "id": "1.3.i05",
+      "outcome_ids": [
+        "1.3.c"
+      ],
+      "type": "number",
+      "difficulty": 2,
+      "prompt": {
+        "en": "3/4 − 1/3 = ?",
+        "sw": "3/4 − 1/3 = ?"
+      },
+      "say": {
+        "en": "What is three quarters minus one third?",
+        "sw": "Robo tatu toa theluthi moja ni ngapi?"
+      },
+      "answer": "5/12",
+      "accept": [
+        "5/12"
+      ],
+      "hints": [
+        {
+          "en": "Use twelfths for both fractions.",
+          "sw": "Tumia sehemu za kumi na mbili kwa sehemu zote mbili."
+        },
+        {
+          "en": "3/4 is 9/12 and 1/3 is 4/12.",
+          "sw": "3/4 ni 9/12 na 1/3 ni 4/12."
+        },
+        {
+          "en": "Now subtract the top numbers.",
+          "sw": "Sasa toa namba za juu."
+        }
+      ]
+    },
+    {
+      "id": "1.3.i06",
+      "outcome_ids": [
+        "1.3.c"
+      ],
+      "type": "number",
+      "difficulty": 3,
+      "prompt": {
+        "en": "2 1/4 − 1 2/3 = ?",
+        "sw": "2 1/4 − 1 2/3 = ?"
+      },
+      "say": {
+        "en": "What is two and a quarter minus one and two thirds?",
+        "sw": "Mbili na robo toa moja na theluthi mbili ni ngapi?"
+      },
+      "answer": "7/12",
+      "accept": [
+        "7/12"
+      ],
+      "hints": [
+        {
+          "en": "Change both mixed numbers to improper fractions first.",
+          "sw": "Badilisha kwanza namba mchanganyiko zote mbili kuwa sehemu kubwa."
+        },
+        {
+          "en": "You get 9/4 − 5/3. Now use twelfths.",
+          "sw": "Unapata 9/4 − 5/3. Sasa tumia sehemu za kumi na mbili."
+        },
+        {
+          "en": "27/12 − 20/12. Subtract the tops.",
+          "sw": "27/12 − 20/12. Toa namba za juu."
+        }
+      ]
+    },
+    {
+      "id": "1.3.i07",
+      "outcome_ids": [
+        "1.3.d",
+        "1.3.j"
+      ],
+      "type": "number",
+      "difficulty": 1,
+      "prompt": {
+        "en": "Wanjiru has KES 200. She spends 3/4 of it on school shoes. How much do the shoes cost?",
+        "sw": "Wanjiru ana shilingi 200. Anatumia 3/4 yake kununua viatu vya shule. Viatu vinagharimu kiasi gani?"
+      },
+      "say": {
+        "en": "Wanjiru has 200 shillings. She spends three quarters of it on school shoes. How much do the shoes cost?",
+        "sw": "Wanjiru ana shilingi mia mbili. Anatumia robo tatu yake kununua viatu vya shule. Viatu vinagharimu kiasi gani?"
+      },
+      "answer": "150",
+      "accept": [
+        "150",
+        "KES 150",
+        "150 shillings"
+      ],
+      "hints": [
+        {
+          "en": "First find 1/4 of 200.",
+          "sw": "Kwanza tafuta 1/4 ya 200."
+        },
+        {
+          "en": "200 ÷ 4 = 50. That is one quarter.",
+          "sw": "200 ÷ 4 = 50. Hiyo ni robo moja."
+        },
+        {
+          "en": "Three quarters is 3 of those parts.",
+          "sw": "Robo tatu ni sehemu 3 kati ya hizo."
+        }
+      ]
+    },
+    {
+      "id": "1.3.i08",
+      "outcome_ids": [
+        "1.3.d"
+      ],
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": {
+        "en": "2/3 × 3/5 = ?",
+        "sw": "2/3 × 3/5 = ?"
+      },
+      "say": {
+        "en": "What is two thirds times three fifths?",
+        "sw": "Theluthi mbili mara sehemu tatu za tano ni ngapi?"
+      },
+      "choices": [
+        {
+          "label": "A",
+          "text": "2/5"
+        },
+        {
+          "label": "B",
+          "text": "5/8",
+          "misconception_id": "1.3.m2"
+        }
+      ],
+      "answer": "A",
+      "hints": [
+        {
+          "en": "Multiply the tops together and the bottoms together.",
+          "sw": "Zidisha namba za juu pamoja na za chini pamoja."
+        },
+        {
+          "en": "2 × 3 = 6 and 3 × 5 = 15, so 6/15. Can you simplify it?",
+          "sw": "2 × 3 = 6 na 3 × 5 = 15, kwa hivyo 6/15. Unaweza kuirahisisha?"
+        }
+      ]
+    },
+    {
+      "id": "1.3.i09",
+      "outcome_ids": [
+        "1.3.d"
+      ],
+      "type": "number",
+      "difficulty": 3,
+      "prompt": {
+        "en": "1 1/2 × 2/3 = ?",
+        "sw": "1 1/2 × 2/3 = ?"
+      },
+      "say": {
+        "en": "What is one and a half times two thirds?",
+        "sw": "Moja na nusu mara theluthi mbili ni ngapi?"
+      },
+      "answer": "1",
+      "accept": [
+        "1",
+        "6/6"
+      ],
+      "misconception_id": "1.3.m3",
+      "hints": [
+        {
+          "en": "Change 1 1/2 to an improper fraction first.",
+          "sw": "Badilisha 1 1/2 kuwa sehemu kubwa kwanza."
+        },
+        {
+          "en": "1 1/2 is 3/2. Now multiply 3/2 × 2/3.",
+          "sw": "1 1/2 ni 3/2. Sasa zidisha 3/2 × 2/3."
+        },
+        {
+          "en": "You get 6/6. What is that as a whole number?",
+          "sw": "Unapata 6/6. Hiyo ni namba nzima gani?"
+        }
+      ]
+    },
+    {
+      "id": "1.3.i10",
+      "outcome_ids": [
+        "1.3.e"
+      ],
+      "type": "choice",
+      "difficulty": 1,
+      "prompt": {
+        "en": "What is the reciprocal of 3/5?",
+        "sw": "Kinyume cha 3/5 ni nini?"
+      },
+      "say": {
+        "en": "What is the reciprocal of three fifths?",
+        "sw": "Kinyume cha sehemu tatu za tano ni nini?"
+      },
+      "choices": [
+        {
+          "label": "A",
+          "text": "5/3"
+        },
+        {
+          "label": "B",
+          "text": "−3/5",
+          "misconception_id": "1.3.m5"
+        }
+      ],
+      "answer": "A",
+      "hints": [
+        {
+          "en": "A reciprocal is the fraction turned upside down.",
+          "sw": "Kinyume ni sehemu ikigeuzwa juu chini."
+        },
+        {
+          "en": "Swap the top and bottom numbers of 3/5.",
+          "sw": "Badilisha nafasi za namba ya juu na ya chini za 3/5."
+        }
+      ]
+    },
+    {
+      "id": "1.3.i11",
+      "outcome_ids": [
+        "1.3.e"
+      ],
+      "type": "number",
+      "difficulty": 2,
+      "prompt": {
+        "en": "What is the reciprocal of 4?",
+        "sw": "Kinyume cha 4 ni nini?"
+      },
+      "answer": "1/4",
+      "accept": [
+        "1/4",
+        "0.25"
+      ],
+      "hints": [
+        {
+          "en": "Write 4 as a fraction: 4/1.",
+          "sw": "Andika 4 kama sehemu: 4/1."
+        },
+        {
+          "en": "Now turn 4/1 upside down.",
+          "sw": "Sasa geuza 4/1 juu chini."
+        }
+      ]
+    },
+    {
+      "id": "1.3.i12",
+      "outcome_ids": [
+        "1.3.f"
+      ],
+      "type": "choice",
+      "difficulty": 2,
+      "prompt": {
+        "en": "3/4 ÷ 1/2 = ?",
+        "sw": "3/4 ÷ 1/2 = ?"
+      },
+      "say": {
+        "en": "What is three quarters divided by one half?",
+        "sw": "Robo tatu gawanya kwa nusu ni ngapi?"
+      },
+      "choices": [
+        {
+          "label": "A",
+          "text": "3/8",
+          "misconception_id": "1.3.m4"
+        },
+        {
+          "label": "B",
+          "text": "1 1/2"
+        }
+      ],
+      "answer": "B",
+      "hints": [
+        {
+          "en": "To divide by a fraction, multiply by its reciprocal.",
+          "sw": "Kugawanya kwa sehemu, zidisha kwa kinyume chake."
+        },
+        {
+          "en": "The reciprocal of 1/2 is 2. So work out 3/4 × 2.",
+          "sw": "Kinyume cha 1/2 ni 2. Kwa hivyo hesabu 3/4 × 2."
+        }
+      ]
+    },
+    {
+      "id": "1.3.i13",
+      "outcome_ids": [
+        "1.3.g",
+        "1.3.j"
+      ],
+      "type": "number",
+      "difficulty": 2,
+      "prompt": {
+        "en": "How many 1/2-litre packets can you fill from 6 litres of milk?",
+        "sw": "Pakiti ngapi za lita 1/2 zinaweza kujazwa kwa lita 6 za maziwa?"
+      },
+      "say": {
+        "en": "How many half-litre packets can you fill from six litres of milk?",
+        "sw": "Pakiti ngapi za nusu lita zinaweza kujazwa kwa lita sita za maziwa?"
+      },
+      "answer": "12",
+      "accept": [
+        "12",
+        "12 packets"
+      ],
+      "hints": [
+        {
+          "en": "How many half-litres are in 1 litre?",
+          "sw": "Kuna nusu lita ngapi katika lita 1?"
+        },
+        {
+          "en": "There are 2 halves in each litre.",
+          "sw": "Kuna nusu 2 katika kila lita."
+        },
+        {
+          "en": "So 6 litres hold 6 × 2 halves.",
+          "sw": "Kwa hivyo lita 6 zina nusu 6 × 2."
+        }
+      ]
+    },
+    {
+      "id": "1.3.i14",
+      "outcome_ids": [
+        "1.3.h"
+      ],
+      "type": "number",
+      "difficulty": 1,
+      "prompt": {
+        "en": "What comes next: 1/2, 1, 1 1/2, 2, ...?",
+        "sw": "Nini kinafuata: 1/2, 1, 1 1/2, 2, ...?"
+      },
+      "say": {
+        "en": "What comes next: a half, one, one and a half, two?",
+        "sw": "Nini kinafuata: nusu, moja, moja na nusu, mbili?"
+      },
+      "answer": "2 1/2",
+      "accept": [
+        "2 1/2",
+        "5/2",
+        "2.5"
+      ],
+      "hints": [
+        {
+          "en": "How much is added each time?",
+          "sw": "Ni kiasi gani kinaongezwa kila mara?"
+        },
+        {
+          "en": "Each number is 1/2 more than the one before.",
+          "sw": "Kila namba ni zaidi ya ile iliyotangulia kwa 1/2."
+        }
+      ]
+    },
+    {
+      "id": "1.3.i15",
+      "outcome_ids": [
+        "1.3.h"
+      ],
+      "type": "number",
+      "difficulty": 3,
+      "prompt": {
+        "en": "What comes next: 1/3, 1/6, 1/12, ...?",
+        "sw": "Nini kinafuata: 1/3, 1/6, 1/12, ...?"
+      },
+      "say": {
+        "en": "What comes next: one third, one sixth, one twelfth?",
+        "sw": "Nini kinafuata: theluthi moja, sehemu moja ya sita, sehemu moja ya kumi na mbili?"
+      },
+      "answer": "1/24",
+      "accept": [
+        "1/24"
+      ],
+      "hints": [
+        {
+          "en": "Look at the bottom numbers: 3, 6, 12.",
+          "sw": "Angalia namba za chini: 3, 6, 12."
+        },
+        {
+          "en": "Each bottom number doubles, so each fraction is halved.",
+          "sw": "Kila namba ya chini inaongezeka mara mbili, kwa hivyo kila sehemu inakuwa nusu."
+        }
+      ]
+    },
+    {
+      "id": "1.3.i16",
+      "outcome_ids": [
+        "1.3.i"
+      ],
+      "type": "spoken",
+      "difficulty": 2,
+      "prompt": {
+        "en": "Make your own fraction sequence of four numbers for a friend to continue. Tell me the numbers and the rule.",
+        "sw": "Tunga mfuatano wako wa sehemu wenye namba nne ili rafiki yako auendeleze. Niambie namba hizo na kanuni."
+      },
+      "answer": {
+        "en": "Any sequence with a clear rule, for example 1/5, 2/5, 3/5, 4/5, adding 1/5 each time.",
+        "sw": "Mfuatano wowote wenye kanuni wazi, kwa mfano 1/5, 2/5, 3/5, 4/5, ukiongeza 1/5 kila mara."
+      },
+      "keywords": [
+        "add",
+        "plus",
+        "times",
+        "multiply",
+        "half",
+        "double",
+        "rule",
+        "ongeza",
+        "zidisha",
+        "nusu",
+        "kanuni"
+      ],
+      "hints": [
+        {
+          "en": "Pick a starting fraction, like 1/5.",
+          "sw": "Chagua sehemu ya kuanzia, kama 1/5."
+        },
+        {
+          "en": "Choose a rule, such as adding the same fraction each time, and use it three times.",
+          "sw": "Chagua kanuni, kama kuongeza sehemu ile ile kila mara, na uitumie mara tatu."
+        }
+      ]
+    }
+  ]
+}

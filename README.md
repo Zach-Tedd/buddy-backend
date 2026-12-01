@@ -264,16 +264,22 @@ app/
     ai.py               Subject prompts and tutor call
     llm.py              Language models with failover (from LLM_* settings)
     fallback.py         Answers from curriculum notes when no model is reachable
+    curriculum.py       Curriculum v2 loader and validator
     tutor.py            Strand detection, interaction logging
     content_loader.py   Curriculum loading, prompt summaries, language guess
     stt.py              Speech-to-text (Groq Whisper)
     tts.py              Text-to-speech (Azure Speech or Edge)
     audio.py            Opus/MP3/WAV conversion, end-of-speech detection
     images.py           Picture pipeline (Wikipedia, PNG for the device)
-  content/              Curriculum JSON per subject
+  content/              Curriculum JSON per subject (current tutor prompts)
+  curriculum/           KICD 2024 maps and teaching content (v2); see its README
 ```
 
 ## Known limitations
+
+- The tutor still builds its prompts from `app/content/`. Science there
+  follows the 2021 design; the 2024 maps and new teaching content in
+  `app/curriculum/` are not wired into the tutor yet.
 
 - Each question is answered on its own — no conversation memory, and voice
   interactions are not yet linked to a student.
