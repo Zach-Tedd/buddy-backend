@@ -175,9 +175,19 @@ cd app
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Run uvicorn from the `app` folder. `--host 0.0.0.0` lets Buddy devices on
+Copy [.env.example](.env.example) to `.env` and fill it in. Run uvicorn from the `app` folder. `--host 0.0.0.0` lets Buddy devices on
 the same Wi-Fi reach the server; allow Python through Windows Firewall on
 private networks. Check http://localhost:8000/health.
+
+### Tests
+
+```
+pip install -r requirements-dev.txt
+pytest
+```
+
+Tests use fakes for Supabase and the AI services, so they need no keys or
+network. They also run on every push and pull request (GitHub Actions).
 
 ### Environment
 
