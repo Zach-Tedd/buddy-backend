@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from datetime import datetime, timezone
 from auth import require_device
-from services.ai import ask_ai_detailed, SUBJECT_STRANDS, _science_strands
+from services.ai import ask_ai_detailed, SUBJECT_STRANDS
 from services.content_loader import find_diagram_for_strand, detect_language
 from services.tutor import extract_strand, log_interaction
 
@@ -30,12 +30,12 @@ def ask(request: AskRequest, device: dict = Depends(require_device)):
 
     reply = ask_ai_detailed(request.question, subject=request.subject)
     answer = reply.text
-    strand_id = extract_strand(answer)
+    strand_id = reply.strand_id or extract_strand(answer)
     detected_lang = detect_language(request.question)
 
     diagrams = []
     if strand_id:
-        strands_for_subject = SUBJECT_STRANDS.get(request.subject, _science_strands)
+        strands_for_subject = SUBJECT_STRANDS.get(request.subject, [])
         matched = find_diagram_for_strand(strands_for_subject, strand_id)
         diagrams = [
             DiagramReference(topic=d["topic"], url=d["url"], license=d["license"])

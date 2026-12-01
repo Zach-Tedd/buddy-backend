@@ -257,3 +257,59 @@ def validate_all() -> dict[str, list[str]]:
                     problems[os.path.relpath(path, CURRICULUM_DIR)] = found
     return problems
 
+
+# ------------------------------------------------------- tutor helpers
+
+def map_summary(grade: int, subject: str) -> str:
+    """The KICD map as compact text for the tutor's system prompt."""
+    m = load_map(grade, subject)
+    lines = []
+    for strand in m["strands"]:
+        lines.append(f"STRAND {strand['id']}: {strand['title']}")
+        for sub in strand["sub_strands"]:
+            lines.append(f"  [{sub['id']}] {sub['title']}")
+            for o in sub["outcomes"]:
+                if not _AFFECTIVE.match(o["text"]):
+                    lines.append(f"    - {o['text']}")
+    return "\n".join(lines)
+
+
+def _all_content(grade: int, subject: str) -> list[dict]:
+    try:
+        files = sub_strand_files(grade, subject)
+    except FileNotFoundError:
+        return []
+    out = []
+    for path in files:
+        with open(path, encoding="utf-8") as f:
+            out.append(json.load(f))
+    return out
+
+
+def tone_examples(grade: int, subject: str, limit: int = 4) -> str:
+    """Reviewed explanations, shown to the tutor as examples of tone and depth."""
+    examples = []
+    for content in _all_content(grade, subject):
+        for c in content.get("concepts", []):
+            examples.append(f"Example Q: {c['check']['question']['en']}\n"
+                            f"Example A: {c['explain']['en']} {c.get('example', {}).get('en', '')}".strip())
+            if len(examples) >= limit:
+                return "\n\n".join(examples)
+    return "\n\n".join(examples)
+
+
+def notes(grade: int, subject: str) -> list[dict]:
+    """Concepts shaped like the old content files' Q&A pairs, so Buddy can
+    answer from them when no language model is reachable."""
+    strands = []
+    for content in _all_content(grade, subject):
+        pairs = []
+        for c in content.get("concepts", []):
+            answer = {lang: f"{c['explain'][lang]} {c.get('example', {}).get(lang, '')}".strip()
+                      for lang in LANGS}
+            for question in (c["title"], c["check"]["question"]):
+                pairs.append({"q": question["en"], "a": answer["en"],
+                              "q_sw": question["sw"], "a_sw": answer["sw"]})
+        strands.append({"id": content["strand_id"],
+                        "sub_strands": [{"id": content["sub_strand_id"], "qa_pairs": pairs}]})
+    return strands

@@ -33,8 +33,13 @@ NO_MATCH = {
 }
 
 
+def _stem(word: str) -> str:
+    # "reciprocals" matches "reciprocal", "mixtures" matches "mixture".
+    return word[:-1] if len(word) > 4 and word.endswith("s") else word
+
+
 def _words(text: str) -> set[str]:
-    return {w for w in _WORD.findall(text.lower()) if len(w) > 2 and w not in _STOPWORDS}
+    return {_stem(w) for w in _WORD.findall(text.lower()) if len(w) > 2 and w not in _STOPWORDS}
 
 
 def _pairs(strands: list[dict]):

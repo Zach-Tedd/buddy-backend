@@ -85,7 +85,7 @@ def test_parse_fallbacks():
 
 def test_tutor_answers_from_notes_when_every_model_is_down(monkeypatch):
     use(monkeypatch, FakeClient(error=RuntimeError()))
-    question = ai._science_strands[0]["sub_strands"][0]["qa_pairs"][0]["q"]
+    question = "What is a homogeneous mixture?"
     reply = ai.ask_ai_detailed(question, "science")
     assert reply.model == ai.OFFLINE_MODEL
     assert reply.text.startswith(fallback.OFFLINE_NOTE["en"])
