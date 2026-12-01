@@ -219,3 +219,4 @@ __marimo__/
 
 # Model comparison results
 model_comparison_*.csv
+learner_cards*.html
