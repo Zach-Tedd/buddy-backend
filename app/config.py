@@ -36,9 +36,18 @@ DEVICE_TOKEN_SECRET = os.getenv("DEVICE_TOKEN_SECRET")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 STT_MODEL = os.getenv("STT_MODEL", "whisper-large-v3-turbo")
 
-# Text-to-speech uses Microsoft Edge's free online voices (no key needed).
+# Text-to-speech. "azure" uses the official Azure Speech API (needs a key and
+# region; the free tier is enough for a pilot). "edge" uses Microsoft Edge's
+# unofficial online voices (no key, but can break without notice). When
+# TTS_PROVIDER is unset, Azure is used if a key is present, otherwise Edge.
+AZURE_SPEECH_KEY = os.getenv("AZURE_SPEECH_KEY")
+AZURE_SPEECH_REGION = os.getenv("AZURE_SPEECH_REGION")
+TTS_PROVIDER = os.getenv("TTS_PROVIDER") or ("azure" if AZURE_SPEECH_KEY else "edge")
 TTS_VOICE_EN = os.getenv("TTS_VOICE_EN", "en-KE-AsiliaNeural")
 TTS_VOICE_SW = os.getenv("TTS_VOICE_SW", "sw-KE-ZuriNeural")
+
+if TTS_PROVIDER == "azure" and not (AZURE_SPEECH_KEY and AZURE_SPEECH_REGION):
+    raise ValueError("TTS_PROVIDER=azure needs AZURE_SPEECH_KEY and AZURE_SPEECH_REGION.")
 
 # Subject a voice session starts in. Students can switch by voice.
 DEFAULT_DEVICE_SUBJECT = os.getenv("DEFAULT_DEVICE_SUBJECT", "science")

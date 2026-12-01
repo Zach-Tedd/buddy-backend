@@ -11,8 +11,8 @@ It serves two kinds of clients:
   [Buddy firmware](../buddy-firmware), used by voice.
 - **Text clients** — anything that can call `POST /api/v1/ask`.
 
-Built with FastAPI, Supabase, DeepSeek, Groq Whisper, Microsoft Edge voices
-and Wikipedia. Every external service is free or free-tier except hosting.
+Built with FastAPI, Supabase, an OpenAI-compatible language model (DeepSeek
+by default), Groq Whisper, Microsoft neural voices (Azure Speech) and Wikipedia. Every external service is free or free-tier except hosting.
 
 ---
 
@@ -32,7 +32,7 @@ and Wikipedia. Every external service is free or free-tier except hosting.
                  │     │                     ├─▶ detect strand ─▶ diagrams       │
                  │     │                     └─▶ log interaction (Supabase)      │
                  │     ▼                                                         │
-                 │   text-to-speech (Edge, Kenyan voices) ─▶ Opus ─▶ device      │
+                 │   text-to-speech (Kenyan voices)       ─▶ Opus ─▶ device      │
                  └───────────────────────────────────────────────────────────────┘
 ```
 
@@ -93,7 +93,7 @@ One spoken question, from microphone to speaker:
    sayansi"* switch subject. Picture requests go through the picture
    pipeline first. Everything goes to the tutor pipeline.
 4. **Speak.** The answer is cleaned of Markdown, split into sentences and
-   synthesised with Edge voices (`sw-KE-ZuriNeural` for Kiswahili,
+   synthesised with Microsoft neural voices (`sw-KE-ZuriNeural` for Kiswahili,
    `en-KE-AsiliaNeural` for English) in parallel. Each sentence is encoded to
    Opus and streamed in order, paced just ahead of playback so the student
    can interrupt at any time.
@@ -190,6 +190,8 @@ private networks. Check http://localhost:8000/health.
 | `GROQ_API_KEY` | for voice | Speech-to-text; free key at console.groq.com |
 | `WIKIMEDIA_CONTACT` | for pictures | Email or URL put in the User-Agent; Wikipedia blocks anonymous clients |
 | `STT_MODEL` | no | Default `whisper-large-v3-turbo` |
+| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | for production voice | Official Azure Speech text-to-speech |
+| `TTS_PROVIDER` | no | `azure` or `edge`; defaults to `azure` when a key is set, else `edge` (unofficial, development only) |
 | `TTS_VOICE_EN`, `TTS_VOICE_SW` | no | Defaults `en-KE-AsiliaNeural`, `sw-KE-ZuriNeural` |
 | `DEFAULT_DEVICE_SUBJECT` | no | `science` (default), `kiswahili` or `ai_literacy` |
 | `PUBLIC_BASE_URL` | no | e.g. `https://buddy.up.railway.app`; otherwise taken from the request |
@@ -235,7 +237,7 @@ app/
     tutor.py            Strand detection, interaction logging
     content_loader.py   Curriculum loading, prompt summaries, language guess
     stt.py              Speech-to-text (Groq Whisper)
-    tts.py              Text-to-speech (Edge voices)
+    tts.py              Text-to-speech (Azure Speech or Edge)
     audio.py            Opus/MP3/WAV conversion, end-of-speech detection
     images.py           Picture pipeline (Wikipedia, PNG for the device)
   content/              Curriculum JSON per subject
@@ -245,8 +247,8 @@ app/
 
 - Each question is answered on its own — no conversation memory, and voice
   interactions are not yet linked to a student.
-- Edge voices use an unofficial endpoint and may change without notice;
-  Groq's free tier is rate-limited.
+- The Edge voice fallback uses an unofficial endpoint and may break without
+  notice; use Azure in production. Groq's free tier is rate-limited.
 - Pictures come from Wikipedia lead images: good for objects, organs and
   apparatus, weaker for abstract topics.
 - Voice devices are identified by MAC address; an activation-code flow
