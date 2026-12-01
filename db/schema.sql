@@ -44,7 +44,9 @@ CREATE TABLE users (
     last_active_at timestamp with time zone,
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     updated_at timestamp with time zone NOT NULL DEFAULT now(),
+    learner_code text,  -- 20261201_learner_codes_and_consent
     UNIQUE (email),
+    UNIQUE (learner_code),
     CHECK ((gender = ANY (ARRAY['male'::text, 'female'::text, 'other'::text, 'prefer_not_to_say'::text]))),
     CHECK ((grade = ANY (ARRAY[7, 8, 9]))),
     CHECK ((preferred_language = ANY (ARRAY['en'::text, 'sw'::text, 'en-sw'::text]))),
@@ -300,4 +302,21 @@ CREATE TABLE system_events (
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     CHECK ((actor_type = ANY (ARRAY['device'::text, 'user'::text, 'system'::text]))),
     CHECK ((severity = ANY (ARRAY['debug'::text, 'info'::text, 'warning'::text, 'error'::text, 'critical'::text])))
+);
+
+-- 20261201_learner_codes_and_consent
+CREATE TABLE consents (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    student_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    org_id uuid REFERENCES organisations(id),
+    guardian_name text NOT NULL,
+    guardian_relationship text,
+    guardian_phone text,
+    form_version text NOT NULL,
+    providers text[] NOT NULL,
+    store_transcripts boolean NOT NULL DEFAULT false,
+    given_at timestamp with time zone NOT NULL DEFAULT now(),
+    recorded_by uuid REFERENCES users(id),
+    withdrawn_at timestamp with time zone,
+    created_at timestamp with time zone NOT NULL DEFAULT now()
 );
