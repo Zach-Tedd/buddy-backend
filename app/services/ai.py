@@ -1,5 +1,14 @@
-from services.content_loader import load_all_strands, build_curriculum_summary, get_sample_qa_pairs
-from services.llm import MODEL, client
+from services.content_loader import (
+    build_curriculum_summary,
+    detect_language,
+    get_sample_qa_pairs,
+    load_all_strands,
+)
+from services.fallback import offline_answer
+from services.llm import AllProvidersFailed, Reply, chat
+
+# Logged as the "model" when Buddy answered from its notes during an outage.
+OFFLINE_MODEL = "offline-notes"
 
 # Load each subject's content once at startup
 _science_strands = load_all_strands("science")
@@ -103,18 +112,29 @@ SUBJECT_PROMPTS = {
     "ai_literacy": AI_LITERACY_PROMPT_G7,
 }
 
-def ask_ai(question: str, subject: str = "science", context_note: str | None = None) -> str:
-    """`context_note` tells the tutor about the situation, e.g. that a
-    picture is being shown on the device's screen."""
+def ask_ai_detailed(question: str, subject: str = "science",
+                    context_note: str | None = None) -> Reply:
+    """Answers a question and says which model produced the answer.
+    Never raises because a model is down: it falls back to Buddy's notes.
+    `context_note` tells the tutor about the situation, e.g. that a picture
+    is being shown on the device's screen. Blocking."""
     system_prompt = SUBJECT_PROMPTS.get(subject, SCIENCE_PROMPT_G7)
     if context_note:
         system_prompt = f"{system_prompt}\nCONTEXT FOR THIS QUESTION: {context_note}\n"
-    response = client.chat.completions.create(
-        model=MODEL,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": question}
-        ],
-        max_tokens=350
-    )
-    return response.choices[0].message.content
+    try:
+        return chat(
+            [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": question},
+            ],
+            max_tokens=350,
+        )
+    except AllProvidersFailed as e:
+        print(f"WARNING: all language models failed ({e}); answering from notes")
+        language = "sw" if subject == "kiswahili" else detect_language(question)
+        strands = SUBJECT_STRANDS.get(subject, _science_strands)
+        return Reply(text=offline_answer(question, strands, language), model=OFFLINE_MODEL)
+
+
+def ask_ai(question: str, subject: str = "science", context_note: str | None = None) -> str:
+    return ask_ai_detailed(question, subject, context_note).text

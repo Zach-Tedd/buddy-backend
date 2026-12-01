@@ -42,6 +42,7 @@ def log_interaction(
     strand_id: str | None,
     answer: str,
     latency_ms: int,
+    ai_model: str = MODEL,
 ) -> None:
     """Records an interaction and marks the device as seen. Never raises:
     a logging failure must not cost the student their answer."""
@@ -61,7 +62,7 @@ def log_interaction(
             "strand_id": strand_id,
             "response_text": answer if STORE_TRANSCRIPTS else "",
             "response_latency_ms": latency_ms,
-            "ai_model": MODEL,
+            "ai_model": ai_model,
         }).execute()
 
         supabase.table("devices").update(

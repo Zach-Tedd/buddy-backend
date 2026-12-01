@@ -21,6 +21,13 @@ ADMIN_API_KEY = os.getenv("ADMIN_API_KEY")
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://api.deepseek.com")
 LLM_API_KEY = os.getenv("LLM_API_KEY") or os.getenv("DEEPSEEK_API_KEY")
 LLM_MODEL = os.getenv("LLM_MODEL", "deepseek-flash")
+# Backup providers tried in order when the primary fails or times out:
+# comma-separated `base_url|model|KEY_ENV_NAME` entries, e.g.
+# https://api.groq.com/openai/v1|openai/gpt-oss-20b|GROQ_API_KEY
+LLM_FALLBACKS = os.getenv("LLM_FALLBACKS", "")
+LLM_TIMEOUT_S = float(os.getenv("LLM_TIMEOUT_S", "12"))
+# How long a provider that just failed is skipped before being tried again.
+LLM_COOLDOWN_S = float(os.getenv("LLM_COOLDOWN_S", "60"))
 
 if not SUPABASE_URL or not SUPABASE_KEY:
     raise ValueError("Missing SUPABASE_URL or SUPABASE_KEY. Check your .env file.")

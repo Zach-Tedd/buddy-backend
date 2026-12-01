@@ -15,7 +15,7 @@ import httpx
 from PIL import Image
 
 from config import WIKIMEDIA_CONTACT
-from services.llm import MODEL, client as llm_client
+from services.llm import AllProvidersFailed, chat
 
 # Picture box on the UNIHIKER K10 (240x320 screen; the firmware reserves
 # 46% of the height for pictures). Images are sent at exactly this size so
@@ -63,18 +63,18 @@ def looks_like_picture_request(text: str) -> bool:
 def extract_picture_query(text: str) -> dict | None:
     """Returns {"query": ...} for a safe picture request, {"blocked": True}
     for an unsafe one, or None if no picture was asked for. Blocking."""
-    response = llm_client.chat.completions.create(
-        model=MODEL,
-        messages=[
-            {"role": "system", "content": _EXTRACT_PROMPT},
-            {"role": "user", "content": text},
-        ],
-        response_format={"type": "json_object"},
-        max_tokens=60,
-    )
     try:
-        data = json.loads(response.choices[0].message.content or "{}")
-    except ValueError:
+        reply = chat(
+            [
+                {"role": "system", "content": _EXTRACT_PROMPT},
+                {"role": "user", "content": text},
+            ],
+            max_tokens=60,
+            json_mode=True,
+        )
+        data = json.loads(reply.text or "{}")
+    except (AllProvidersFailed, ValueError):
+        # No picture is better than no answer: carry on without one.
         return None
     if not data.get("show") or not str(data.get("query", "")).strip():
         return None

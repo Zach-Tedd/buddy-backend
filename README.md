@@ -52,7 +52,10 @@ Shared by voice and text ([services/ai.py](app/services/ai.py)).
    simple words, one Kenyan example, under 100 words (it is read aloud), end
    with one follow-up question, stay within scope.
 2. **Answer.** The question and the subject's prompt go to the language
-   model (`LLM_MODEL`, default DeepSeek `deepseek-flash`). Optionally a context note is added, e.g. that a
+   model (`LLM_MODEL`, default DeepSeek `deepseek-flash`). If it fails or
+   times out, the backups in `LLM_FALLBACKS` are tried in order; if every
+   model is down, Buddy answers from the closest question in its curriculum
+   notes, or says honestly that it can't answer right now. Optionally a context note is added, e.g. that a
    picture is on the student's screen.
 3. **Strand detection.** The answer is scanned for the strand it names
    (`2.1`, `Mada 1.4.1`, `AI.2`, …) to tag the interaction and, for `/ask`,
@@ -196,6 +199,8 @@ network. They also run on every push and pull request (GitHub Actions).
 | `SUPABASE_URL`, `SUPABASE_KEY` | yes | |
 | `LLM_API_KEY` | yes | Language model key (`DEEPSEEK_API_KEY` also accepted) |
 | `LLM_BASE_URL`, `LLM_MODEL` | no | Defaults `https://api.deepseek.com`, `deepseek-flash`; any OpenAI-compatible API works |
+| `LLM_FALLBACKS` | recommended | Backup models, tried in order: comma-separated `base_url\|model\|KEY_ENV_NAME`, e.g. `https://api.groq.com/openai/v1\|openai/gpt-oss-20b\|GROQ_API_KEY` |
+| `LLM_TIMEOUT_S`, `LLM_COOLDOWN_S` | no | Per-call timeout (default 12 s) and how long a failed model is skipped (default 60 s) |
 | `ADMIN_API_KEY` | yes | Admin endpoints |
 | `DEVICE_TOKEN_SECRET` | for voice | Long random string; signs device tokens |
 | `GROQ_API_KEY` | for voice | Speech-to-text; free key at console.groq.com |
@@ -245,7 +250,8 @@ app/
     firmware.py         Buddy devices: OTA, voice WebSocket, pictures
   services/
     ai.py               Subject prompts and tutor call
-    llm.py              Language model client (from LLM_* settings)
+    llm.py              Language models with failover (from LLM_* settings)
+    fallback.py         Answers from curriculum notes when no model is reachable
     tutor.py            Strand detection, interaction logging
     content_loader.py   Curriculum loading, prompt summaries, language guess
     stt.py              Speech-to-text (Groq Whisper)
