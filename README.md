@@ -182,6 +182,18 @@ Copy [.env.example](.env.example) to `.env` and fill it in. Run uvicorn from the
 the same Wi-Fi reach the server; allow Python through Windows Firewall on
 private networks. Check http://localhost:8000/health.
 
+### Comparing models
+
+```
+python scripts/compare_models.py \
+  "https://api.deepseek.com|deepseek-flash|DEEPSEEK_API_KEY" \
+  "https://api.groq.com/openai/v1|openai/gpt-oss-20b|GROQ_API_KEY"
+```
+
+Runs the questions in [scripts/eval_questions.json](scripts/eval_questions.json)
+through each model with Buddy's real prompts and writes a CSV with answers,
+latency and token counts, plus empty columns for a teacher to score.
+
 ### Tests
 
 ```
