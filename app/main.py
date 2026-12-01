@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from database import supabase
-from routers import ask, students, firmware
+from routers import ask, students, firmware, practice
 
 app = FastAPI(
     title="Buddy API",
@@ -10,6 +10,7 @@ app = FastAPI(
 
 app.include_router(ask.router, prefix="/api/v1", tags=["ask"])
 app.include_router(students.router, prefix="/api/v1", tags=["students"])
+app.include_router(practice.router, prefix="/api/v1", tags=["practice"])
 # Buddy firmware (UNIHIKER K10 voice devices): /buddy/ota/ and /buddy/ws
 app.include_router(firmware.router)
 

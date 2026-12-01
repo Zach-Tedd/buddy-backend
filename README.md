@@ -44,22 +44,24 @@ by default), Groq Whisper, Microsoft neural voices (Azure Speech) and Wikipedia.
 
 Shared by voice and text ([services/ai.py](app/services/ai.py)).
 
-1. **Prompt building (at startup).** The curriculum JSON files in
-   [app/content/](app/content/) are loaded per subject (`science`,
-   `kiswahili`, `ai_literacy`). Each subject gets one system prompt made of:
-   the strand/sub-strand map with key concepts, a few example Q&A pairs for
-   tone, and rules — identify the strand, answer in the student's language,
-   simple words, one Kenyan example, under 100 words (it is read aloud), end
-   with one follow-up question, stay within scope.
+1. **Prompt building (at startup).** Science and Maths prompts are built
+   from the KICD 2024 maps and teaching content in
+   [app/curriculum/](app/curriculum/); Kiswahili and AI Literacy still come
+   from [app/content/](app/content/). Each prompt holds the curriculum map,
+   a few reviewed explanations for tone, and rules: answer in the learner's
+   language, simple words, one Kenyan example, under 100 words (it is read
+   aloud), end with one question, stay within scope. The Maths tutor
+   explains the first step of a homework problem and asks the learner to try
+   the next, rather than handing over answers.
 2. **Answer.** The question and the subject's prompt go to the language
    model (`LLM_MODEL`, default DeepSeek `deepseek-flash`). If it fails or
    times out, the backups in `LLM_FALLBACKS` are tried in order; if every
    model is down, Buddy answers from the closest question in its curriculum
    notes, or says honestly that it can't answer right now. Optionally a context note is added, e.g. that a
    picture is on the student's screen.
-3. **Strand detection.** The answer is scanned for the strand it names
-   (`2.1`, `Mada 1.4.1`, `AI.2`, …) to tag the interaction and, for `/ask`,
-   attach confirmed diagrams from the content files.
+3. **Topic tag.** The model starts each answer with a hidden sub-strand
+   tag like `[2.1]`. It is removed before the answer is shown or spoken and
+   records what was taught (older text is still scanned as a fallback).
 4. **Logging.** Language, subject, strand and latency are written to
    `interactions`. The question and answer text are stored only when
    `STORE_TRANSCRIPTS` is on, which must wait for parental consent.
@@ -93,9 +95,10 @@ One spoken question, from microphone to speaker:
 2. **Transcribe.** The audio goes to Whisper on Groq
    (`whisper-large-v3-turbo`), which handles English and Kiswahili. The
    transcript is shown on the device.
-3. **Route.** Short requests like *"Let's do Kiswahili"* or *"Tusome
-   sayansi"* switch subject. Picture requests go through the picture
-   pipeline first. Everything goes to the tutor pipeline.
+3. **Route.** *"Quiz me"* / *"Nipe mazoezi"* starts practice (below), and
+   during practice every reply goes to it. Short requests like *"Let's do
+   maths"* or *"Tusome sayansi"* switch subject. Picture requests go through
+   the picture pipeline first. Everything else goes to the tutor pipeline.
 4. **Speak.** The answer is cleaned of Markdown, split into sentences and
    synthesised with Microsoft neural voices (`sw-KE-ZuriNeural` for Kiswahili,
    `en-KE-AsiliaNeural` for English) in parallel. Each sentence is encoded to
@@ -106,7 +109,31 @@ One spoken question, from microphone to speaker:
    Buddy speaks.
 6. **Log** the interaction in the background.
 
-### 4. Picture pipeline
+### 4. Practice pipeline
+
+[services/practice.py](app/services/practice.py), used by voice and by
+`/api/v1/practice`. No language model is involved, so it is instant, free
+and works during model outages.
+
+1. **Start.** Five items from one sub-strand's content, easiest first.
+2. **Ask.** The screen shows the question with symbols (`3/4`); Buddy reads
+   it in words ("three quarters"), with options A and B for choice items.
+3. **Check.** Answers are matched without a model: letters ("B", "bee"),
+   option content ("a quarter", "distillation", "chumvi"), numbers in digits
+   or words ("five sixths", "two and a half", "robo tatu", "KES 150"), or
+   keywords for spoken items. Unclear answers are asked again, not marked
+   wrong.
+4. **Hints before answers.** A wrong answer first gets the matching
+   misconception explained (once), then the next hint. The answer is given
+   only when the hints run out.
+5. **Mastery.** Each learning outcome's estimate moves towards the credit
+   earned: full without hints, less with each hint, none if revealed.
+6. **Commands.** "hint"/"nisaidie", "repeat"/"rudia", "skip"/"ruka",
+   "stop"/"acha". A short summary ends the session.
+7. **Log.** Each answered item is logged as a `practice` interaction:
+   item id, result and hints used (the learner's words only with consent).
+
+### 5. Picture pipeline
 
 When a student asks to see something — *"Show me a picture of a magnet"*,
 *"Nionyeshe mchoro wa moyo"* ([services/images.py](app/services/images.py)):
@@ -144,6 +171,8 @@ When a student asks to see something — *"Show me a picture of a magnet"*,
 | `POST /api/v1/ask` | `X-Device-ID` + `X-Device-Key` | Text question → answer, strand, diagrams |
 | `POST /api/v1/students` | `X-Admin-Key` | Create a student (grades 7–9) |
 | `GET /api/v1/students?org_id=` | `X-Admin-Key` | List an organisation's students |
+| `POST /api/v1/practice/start` | `X-Device-ID` + `X-Device-Key` | Start practice: `{"subject": "maths", "language": "en"}` |
+| `POST /api/v1/practice/<session>/answer` | `X-Device-ID` + `X-Device-Key` | Answer: `{"response": "B"}` |
 | `POST /buddy/ota/` | Registered MAC (`Device-Id`) | Device boot: WebSocket URL + token |
 | `WS /buddy/ws` | `Authorization: Bearer <token>` | Device voice session |
 | `GET /buddy/img/<id>.png` | Unguessable ID | Pictures for the device screen |
@@ -259,28 +288,32 @@ app/
   routers/
     ask.py              POST /api/v1/ask
     students.py         Student admin
+    practice.py         POST /api/v1/practice
     firmware.py         Buddy devices: OTA, voice WebSocket, pictures
   services/
     ai.py               Subject prompts and tutor call
     llm.py              Language models with failover (from LLM_* settings)
     fallback.py         Answers from curriculum notes when no model is reachable
-    curriculum.py       Curriculum v2 loader and validator
+    curriculum.py       Curriculum v2 loader, validator and prompt helpers
+    practice.py         Practice sessions: questions, hints, mastery
+    mathspeech.py       Numbers between screen, speech and learners' answers
     tutor.py            Strand detection, interaction logging
     content_loader.py   Curriculum loading, prompt summaries, language guess
     stt.py              Speech-to-text (Groq Whisper)
     tts.py              Text-to-speech (Azure Speech or Edge)
     audio.py            Opus/MP3/WAV conversion, end-of-speech detection
     images.py           Picture pipeline (Wikipedia, PNG for the device)
-  content/              Curriculum JSON per subject (current tutor prompts)
+  content/              Kiswahili and AI Literacy content (older format)
   curriculum/           KICD 2024 maps and teaching content (v2); see its README
 ```
 
 ## Known limitations
 
-- The tutor still builds its prompts from `app/content/`. Science there
-  follows the 2021 design; the 2024 maps and new teaching content in
-  `app/curriculum/` are not wired into the tutor yet.
-
+- Practice content exists for Maths 1.3 and Science 2.1 only, and is a
+  draft awaiting teacher and Kiswahili review. Mastery lasts for one session
+  until learners are identified (learner cards are planned).
+- On the device, practice answers are spoken; answering with the A/B
+  buttons needs a firmware change.
 - Each question is answered on its own — no conversation memory, and voice
   interactions are not yet linked to a student.
 - The Edge voice fallback uses an unofficial endpoint and may break without

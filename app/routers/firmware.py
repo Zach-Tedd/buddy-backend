@@ -30,7 +30,7 @@ from auth import (
 )
 from config import DEFAULT_DEVICE_SUBJECT, DEVICE_TOKEN_SECRET, PUBLIC_BASE_URL
 from database import supabase
-from services import images, stt, tts
+from services import images, practice, stt, tts
 from services.ai import SUBJECT_PROMPTS, ask_ai_detailed
 from services.audio import (
     FRAME_MS,
@@ -40,7 +40,7 @@ from services.audio import (
     encode_opus,
 )
 from services.content_loader import detect_language
-from services.tutor import extract_strand, log_interaction
+from services.tutor import extract_strand, log_interaction, log_practice_event
 
 router = APIRouter(tags=["buddy-firmware"])
 
@@ -160,11 +160,13 @@ _SUBJECT_WORDS = {
     "ai_literacy": ("ai literacy", "artificial intelligence", "akili bandia", "akili mnemba", "about ai"),
     "kiswahili": ("kiswahili", "swahili"),
     "science": ("science", "sayansi"),
+    "maths": ("maths", "math", "mathematics", "hisabati", "hesabu"),
 }
 _SWITCH_CONFIRM = {
     "science": ("Okay, let's do Science! What would you like to know?", "en"),
     "kiswahili": ("Sawa, tusome Kiswahili! Ungependa kujua nini?", "sw"),
     "ai_literacy": ("Great, let's learn about AI! What would you like to know?", "en"),
+    "maths": ("Okay, let's do Maths! Ask me anything, or say quiz me to practise.", "en"),
 }
 
 
@@ -198,6 +200,7 @@ class VoiceSession:
         self.closing = False
         self.http_base = _http_base_url(ws)
         self.mcp_id = 0
+        self.practice: practice.PracticeState | None = None
 
     # -- sending --
 
@@ -218,7 +221,9 @@ class VoiceSession:
             await self.ws.send_bytes(packet)
         self.play_end += FRAME_S
 
-    async def speak(self, text: str, language: str):
+    async def speak(self, text: str, language: str, display: str | None = None):
+        """Speaks `text`. The screen shows the text as it is spoken, or
+        `display` instead when given (e.g. "3/4" while saying "three quarters")."""
         sentences = tts.split_sentences(tts.clean_for_speech(text))
         if not sentences:
             return
@@ -235,7 +240,8 @@ class VoiceSession:
                 # a paragraph that grows while Buddy speaks.
                 await self.send_json({
                     "type": "tts", "state": "sentence_start",
-                    "text": " ".join(sentences[: i + 1]), "session_id": self.session_id,
+                    "text": display or " ".join(sentences[: i + 1]),
+                    "session_id": self.session_id,
                 })
                 for packet in packets:
                     await self.send_audio(packet)
@@ -406,6 +412,35 @@ class VoiceSession:
         self.vad.reset()
         self.turn = asyncio.create_task(self.handle_turn(pcm))
 
+    async def practice_turn(self, said: str) -> str:
+        """Starts practice, or handles an answer during practice. Returns the
+        language Buddy spoke in."""
+        if self.practice is None:
+            language = "sw" if detect_language(said) == "sw" else "en"
+            state, turn = practice.start(self.subject, language)
+            self.practice = state
+        else:
+            state = self.practice
+            language = state.language
+            turn = practice.answer(state, said)
+            if turn.result:
+                self.log_practice(state, turn, said)
+            if turn.done:
+                self.practice = None
+        await self.speak(turn.say, language, display=turn.show)
+        return language
+
+    def log_practice(self, state: "practice.PracticeState", turn: "practice.Turn", said: str):
+        job = asyncio.create_task(asyncio.to_thread(
+            log_practice_event,
+            device=self.device, subject=state.subject, grade=state.grade,
+            sub_strand_id=state.sub_strand_id, item_id=turn.result_item_id,
+            outcome=turn.result, hints_used=turn.hints_used, response=said,
+            language=state.language,
+        ))
+        self.background.add(job)
+        job.add_done_callback(self.background.discard)
+
     async def handle_turn(self, pcm: bytes):
         started = time.monotonic()
         language = "en"
@@ -416,6 +451,11 @@ class VoiceSession:
                 return  # noise, not speech
 
             await self.send_json({"type": "stt", "text": question, "session_id": self.session_id})
+
+            if self.practice or practice.is_practice_request(question):
+                spoke = True
+                language = await self.practice_turn(question)
+                return
 
             switch_to = detect_subject_switch(question)
             if switch_to:
@@ -443,7 +483,7 @@ class VoiceSession:
                 language=detect_language(question),
                 subject=self.subject,
                 grade=7,
-                strand_id=extract_strand(answer),
+                strand_id=reply.strand_id or extract_strand(answer),
                 answer=answer,
                 latency_ms=latency_ms,
                 ai_model=reply.model,

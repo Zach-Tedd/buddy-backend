@@ -71,3 +71,38 @@ def log_interaction(
 
     except Exception as e:
         print(f"WARNING: Failed to log interaction: {e}")
+
+
+def log_practice_event(
+    *,
+    device: dict,
+    subject: str,
+    grade: int,
+    sub_strand_id: str,
+    item_id: str,
+    outcome: str,
+    hints_used: int,
+    response: str,
+    language: str,
+) -> None:
+    """Records one practice answer: which item, the result and how many hints
+    were needed. The learner's own words are kept only when consent allows.
+    Never raises."""
+    try:
+        supabase.table("interactions").insert({
+            "device_id": device["id"],
+            "student_id": None,
+            "org_id": device["org_id"],
+            "transcript": response if STORE_TRANSCRIPTS else "",
+            "language_detected": language,
+            "interaction_type": "practice",
+            "subject": subject,
+            "grade": grade,
+            "strand_id": sub_strand_id,
+            # Not learner words: item id, result and hints, for mastery reports.
+            "response_text": f"{item_id} {outcome} hints={hints_used}",
+            "response_latency_ms": 0,
+            "ai_model": "practice",
+        }).execute()
+    except Exception as e:
+        print(f"WARNING: Failed to log practice event: {e}")
