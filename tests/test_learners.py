@@ -133,6 +133,7 @@ def _voice(monkeypatch, users=(WANJIRU,), consents=(CONSENT,)):
     s = firmware.VoiceSession.__new__(firmware.VoiceSession)
     s.device, s.subject, s.practice = DEVICE, "maths", None
     s.learner = s.consent = s.db_session = None
+    s.screens = False
     s.awaiting_code, s.turns, s.db_session_started = False, 0, 0
     s.background = set()
     s.spoken = []

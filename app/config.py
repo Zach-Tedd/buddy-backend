@@ -73,6 +73,12 @@ STORE_TRANSCRIPTS = _flag("STORE_TRANSCRIPTS", default=False)
 # Subject a voice session starts in. Students can switch by voice.
 DEFAULT_DEVICE_SUBJECT = os.getenv("DEFAULT_DEVICE_SUBJECT", "science")
 
+# The device home screen, in order (comma-separated ids). Subjects without a
+# tutor are skipped. Ids: maths, science, kiswahili, english, ai_literacy,
+# quiz, camera.
+DEVICE_MENU = [s.strip() for s in os.getenv(
+    "DEVICE_MENU", "maths,science,kiswahili,quiz").split(",") if s.strip()]
+
 # Contact details (an email address or URL) sent in the User-Agent when
 # fetching pictures from Wikipedia, which blocks anonymous API clients.
 WIKIMEDIA_CONTACT = os.getenv("WIKIMEDIA_CONTACT")
