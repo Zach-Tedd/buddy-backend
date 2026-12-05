@@ -63,8 +63,9 @@ Shared by voice and text ([services/ai.py](app/services/ai.py)).
    tag like `[2.1]`. It is removed before the answer is shown or spoken and
    records what was taught (older text is still scanned as a fallback).
 4. **Logging.** Language, subject, strand and latency are written to
-   `interactions`. The question and answer text are stored only when
-   `STORE_TRANSCRIPTS` is on, which must wait for parental consent.
+   `interactions`, linked to the session and, if one is signed in, the
+   learner. The question and answer text are stored only when
+   `STORE_TRANSCRIPTS` is on **and** that learner's consent allows it.
 
 Adding content needs no code: drop a JSON file in the subject folder and
 restart.
@@ -169,9 +170,11 @@ When a student asks to see something — *"Show me a picture of a magnet"*,
 | `GET /` | — | Service status |
 | `GET /health` | — | API and database status |
 | `POST /api/v1/ask` | `X-Device-ID` + `X-Device-Key` | Text question → answer, strand, diagrams |
-| `POST /api/v1/students` | `X-Admin-Key` | Create a student (grades 7–9) |
-| `GET /api/v1/students?org_id=` | `X-Admin-Key` | List an organisation's students |
-| `POST /api/v1/practice/start` | `X-Device-ID` + `X-Device-Key` | Start practice: `{"subject": "maths", "language": "en"}` |
+| `POST /api/v1/students` | `X-Admin-Key` | Create a student (grades 7–9); returns their learner code |
+| `GET /api/v1/students?org_id=&class_section=` | `X-Admin-Key` | List students with learner code and consent status |
+| `POST /api/v1/students/<id>/consent` | `X-Admin-Key` | Record a guardian's signed consent form |
+| `POST /api/v1/students/<id>/consent/withdraw` | `X-Admin-Key` | Withdraw consent; the learner can no longer sign in |
+| `POST /api/v1/practice/start` | `X-Device-ID` + `X-Device-Key` | Start practice: `{"subject": "maths", "language": "en", "learner_code": "482915"}` (code optional) |
 | `POST /api/v1/practice/<session>/answer` | `X-Device-ID` + `X-Device-Key` | Answer: `{"response": "B"}` |
 | `POST /buddy/ota/` | Registered MAC (`Device-Id`) | Device boot: WebSocket URL + token |
 | `WS /buddy/ws` | `Authorization: Bearer <token>` | Device voice session |
@@ -191,9 +194,12 @@ Interactive docs at `/docs` when the server is running.
 |---|---|
 | `organisations` | Schools; health check |
 | `devices` | `device_id` (text clients: any ID with `device_key_hash`; Buddy devices: lowercase MAC), `org_id`, `is_active`, `last_seen_at` |
-| `users` | Students (`role = student`) |
-| `interactions` | Every question and answer: language, subject, grade, strand, latency, model (question and answer text only with consent) |
+| `users` | Students (`role = student`) with a `learner_code` |
+| `consents` | Signed guardian consent: who signed, which form version, which services may process the child's voice, whether words may be stored, withdrawal date |
+| `device_sessions` | One row per learner per sitting on a device: duration and number of turns |
+| `interactions` | Every question and answer: language, subject, grade, strand, latency, model, session, learner (question and answer text only with consent) |
 | `quiz_attempts` | Every practice attempt: item, right or wrong, credit, hints used |
+| `student_progress` | Mastery level per learner and sub-strand, from their last 10 attempts |
 
 The full structure, including tables for features still to come
 (assignments, progress, pronunciation, textbook reading, career reports),
@@ -206,6 +212,26 @@ The database only accepts certain values (for example the subject
 by the rules in `db/schema.sql`.
 
 ---
+
+### Learners and consent
+
+1. Create learners with `POST /api/v1/students`. Each gets a 6-digit
+   learner code; the last digit is a check digit, so a misheard number is
+   rejected instead of signing in the wrong child.
+2. Collect the signed consent form from a parent or guardian and record it
+   with `POST /api/v1/students/<id>/consent`. `providers` lists the services
+   the form names (`deepseek`, `groq`, `azure`, …).
+3. Print cards for the class:
+   `python scripts/print_learner_cards.py --org <org_id> --class "7 East"`
+   writes `learner_cards.html` (name, class, code and QR code) for learners
+   with active consent. Open it in a browser and print.
+4. On a shared device the learner says "sign in", then reads their code
+   ("my code is 482 915", in English or Kiswahili). "Sign out" ends their
+   sitting. Devices with `mode = individual` sign in their
+   `assigned_student_id` automatically.
+
+Without a valid code and active consent Buddy still answers, but nothing
+is linked to a learner. Progress is only recorded for signed-in learners.
 
 ## Running locally
 
@@ -260,7 +286,7 @@ network. They also run on every push and pull request (GitHub Actions).
 | `STT_MODEL` | no | Default `whisper-large-v3-turbo` |
 | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | for production voice | Official Azure Speech text-to-speech |
 | `TTS_PROVIDER` | no | `azure` or `edge`; defaults to `azure` when a key is set, else `edge` (unofficial, development only) |
-| `STORE_TRANSCRIPTS` | no | Default off. Turn on only once parental consent covers storing learners' words |
+| `STORE_TRANSCRIPTS` | no | Master switch, default off. When on, a learner's words are stored only if their consent also allows it |
 | `TTS_VOICE_EN`, `TTS_VOICE_SW` | no | Defaults `en-KE-AsiliaNeural`, `sw-KE-ZuriNeural` |
 | `DEFAULT_DEVICE_SUBJECT` | no | `science` (default), `kiswahili` or `ai_literacy` |
 | `PUBLIC_BASE_URL` | no | e.g. `https://buddy.up.railway.app`; otherwise taken from the request |
@@ -309,6 +335,8 @@ app/
     practice.py         Practice sessions: questions, hints, mastery
     mathspeech.py       Numbers between screen, speech and learners' answers
     tutor.py            Strand detection, interaction logging
+    learners.py         Learner codes, sign-in rules, consent checks
+    sessions.py         Device sessions and mastery levels
     content_loader.py   Curriculum loading, prompt summaries, language guess
     stt.py              Speech-to-text (Groq Whisper)
     tts.py              Text-to-speech (Azure Speech or Edge)
@@ -316,6 +344,13 @@ app/
     images.py           Picture pipeline (Wikipedia, PNG for the device)
   content/              Kiswahili and AI Literacy content (older format)
   curriculum/           KICD 2024 maps and teaching content (v2); see its README
+db/
+  schema.sql            Full database structure
+  migrations/           One SQL file per change
+scripts/
+  print_learner_cards.py  Printable learner cards with QR codes
+  validate_curriculum.py  Checks every curriculum file
+  compare_models.py       Compares language models on eval questions
 ```
 
 ## Known limitations

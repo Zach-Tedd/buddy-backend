@@ -47,7 +47,6 @@ def test_maths_interaction_is_stored_as_mathematics(monkeypatch):
 def test_practice_attempt_goes_to_quiz_attempts(monkeypatch):
     fake = FakeSupabase()
     monkeypatch.setattr(tutor, "supabase", fake)
-    monkeypatch.setattr(tutor, "STORE_TRANSCRIPTS", False)
     tutor.log_practice_event(device={"id": "d", "org_id": "o"}, subject="maths", grade=7,
                              sub_strand_id="1.3", item_id="1.3.i01", outcome="correct",
                              hints_used=1, response="one quarter", language="en")

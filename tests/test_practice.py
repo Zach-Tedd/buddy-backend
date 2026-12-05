@@ -184,6 +184,7 @@ def test_practice_api(api):
 def test_device_practice_by_voice(monkeypatch):
     session = firmware.VoiceSession.__new__(firmware.VoiceSession)
     session.device, session.subject, session.practice = DEVICE, "maths", None
+    session.learner = session.consent = session.db_session = None
     session.background = set()
     spoken, logged = [], []
 

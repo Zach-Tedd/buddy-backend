@@ -25,11 +25,11 @@ def test_extract_strand_ignores_ordinary_decimals(answer):
 def _log(monkeypatch, store):
     fake = FakeSupabase()
     monkeypatch.setattr(tutor, "supabase", fake)
-    monkeypatch.setattr(tutor, "STORE_TRANSCRIPTS", store)
     tutor.log_interaction(
         device={"id": "dev-1", "org_id": "org-1"}, student_id=None,
         question="Why does salt dissolve?", language="en", subject="science",
         grade=7, strand_id="2.1", answer="Because...", latency_ms=900,
+        session_id="sess-1", store_words=store,
     )
     inserts = [args[0] for table, method, args in fake.calls
                if table == "interactions" and method == "insert"]
@@ -43,6 +43,7 @@ def test_log_interaction_keeps_no_learner_words_by_default(monkeypatch):
     assert row["response_text"] == ""
     assert row["subject"] == "science" and row["strand_id"] == "2.1"
     assert row["ai_model"] == tutor.MODEL
+    assert row["session_id"] == "sess-1"
 
 
 def test_log_interaction_stores_words_when_allowed(monkeypatch):

@@ -55,7 +55,7 @@ def normalize_mac(mac: str) -> str:
 
 def get_device_by_mac(mac: str) -> dict | None:
     result = supabase.table("devices") \
-        .select("id, org_id, device_id, is_active") \
+        .select("id, org_id, device_id, is_active, mode, assigned_student_id") \
         .eq("device_id", normalize_mac(mac)) \
         .execute()
     return result.data[0] if result.data else None
@@ -63,7 +63,7 @@ def get_device_by_mac(mac: str) -> dict | None:
 
 def get_device_by_id(device_row_id: str) -> dict | None:
     result = supabase.table("devices") \
-        .select("id, org_id, device_id, is_active") \
+        .select("id, org_id, device_id, is_active, mode, assigned_student_id") \
         .eq("id", device_row_id) \
         .execute()
     return result.data[0] if result.data else None
