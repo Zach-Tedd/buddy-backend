@@ -36,7 +36,8 @@ def test_protocol_version_from_hello():
 def test_state_for_a_learner_and_a_guest():
     msg = screens.state(WANJIRU, "maths", [])
     assert msg == {"type": "buddy", "event": "state", "subject": "maths", "menu": [],
-                   "learner": {"first_name": "Wanjiru", "language": "sw"}}
+                   "learner": {"first_name": "Wanjiru", "language": "sw",
+                               "prefs": {}, "tour_needed": True}}
     assert screens.state(None, "science", [])["learner"] is None
 
 
@@ -120,7 +121,7 @@ def test_sign_in_with_a_scanned_card_then_out(monkeypatch):
     code = learners.new_code(rng=random.Random(3))
     _event(s, event="sign_in", code=code)
     assert s.learner["first_name"] == "Wanjiru"
-    assert _buddy(s)[-1]["learner"] == {"first_name": "Wanjiru", "language": "sw"}
+    assert _buddy(s)[-1]["learner"]["first_name"] == "Wanjiru"
     _event(s, event="sign_out")
     assert s.learner is None and _buddy(s)[-1]["learner"] is None
 
@@ -210,3 +211,57 @@ def test_answer_button_outside_a_quiz_is_ignored(monkeypatch):
     s = _session(monkeypatch)
     asyncio.run(s.on_text(json.dumps({"type": "buddy", "event": "answer", "key": "A"})))
     assert s.turn is None
+
+
+# ---------------------------------------------------------------- tour and colours
+
+def test_state_carries_tour_and_colours():
+    learner = {**WANJIRU, "tour_completed_at": None,
+               "ui_prefs": {"background": "blush", "accent": "ocean", "font": "comic", "shade": "red"}}
+    who = screens.state(learner, "maths", [])["learner"]
+    assert who["tour_needed"] is True
+    assert who["prefs"] == {"background": "blush", "accent": "ocean"}
+    done = {**learner, "tour_completed_at": "2026-12-05T08:00:00+00:00", "ui_prefs": None}
+    assert screens.state(done, "maths", [])["learner"]["tour_needed"] is False
+    assert screens.state(done, "maths", [])["learner"]["prefs"] == {}
+
+
+def _signed_in(monkeypatch):
+    s = _session(monkeypatch)
+    s.learner = {**WANJIRU, "ui_prefs": {"background": "night"}}
+    updates = FakeSupabase()
+    monkeypatch.setattr(learners, "supabase", updates)
+    return s, updates
+
+
+def _settle(s, *msgs):
+    async def run():
+        for m in msgs:
+            await s.on_text(json.dumps({"type": "buddy", **m}))
+        await asyncio.gather(*s.background)
+
+    asyncio.run(run())
+
+
+def test_tour_done_is_saved_to_the_learner(monkeypatch):
+    s, db = _signed_in(monkeypatch)
+    _settle(s, {"event": "tour_done"})
+    row = db.writes("users", "update")[0]
+    assert set(row) == {"tour_completed_at"} and s.learner["tour_completed_at"]
+    assert s.turn is None and s.spoken == []
+
+
+def test_colours_are_merged_checked_and_saved(monkeypatch):
+    s, db = _signed_in(monkeypatch)
+    _settle(s, {"event": "prefs", "prefs": {"accent": "rose", "background": "purple"}})
+    assert db.writes("users", "update")[0] == {"ui_prefs": {"background": "night", "accent": "rose"}}
+    _settle(s, {"event": "prefs", "prefs": {"nonsense": 1}})
+    assert len(db.writes("users", "update")) == 1
+
+
+def test_guest_settings_are_not_saved(monkeypatch):
+    s = _session(monkeypatch)
+    db = FakeSupabase()
+    monkeypatch.setattr(learners, "supabase", db)
+    _settle(s, {"event": "tour_done"}, {"event": "prefs", "prefs": {"accent": "rose"}})
+    assert db.writes("users", "update") == []
