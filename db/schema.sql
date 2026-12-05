@@ -45,6 +45,8 @@ CREATE TABLE users (
     created_at timestamp with time zone NOT NULL DEFAULT now(),
     updated_at timestamp with time zone NOT NULL DEFAULT now(),
     learner_code text,  -- 20261201_learner_codes_and_consent
+    tour_completed_at timestamp with time zone,  -- 20261205_learner_tour_and_colours
+    ui_prefs jsonb NOT NULL DEFAULT '{}'::jsonb,  -- 20261205_learner_tour_and_colours
     UNIQUE (email),
     UNIQUE (learner_code),
     CHECK ((gender = ANY (ARRAY['male'::text, 'female'::text, 'other'::text, 'prefer_not_to_say'::text]))),

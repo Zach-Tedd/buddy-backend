@@ -387,6 +387,9 @@ class VoiceSession:
         """Button and camera events from new firmware. Each one is handled
         like a spoken turn, replacing any turn still running."""
         event = msg.get("event")
+        if event in ("tour_done", "prefs"):
+            self.save_learner_setting(event, msg)
+            return
         if event == "select" and isinstance(msg.get("id"), str):
             job = self.select_turn(msg["id"])
         elif event == "sign_in" and isinstance(msg.get("code"), str):
@@ -401,6 +404,23 @@ class VoiceSession:
             self.turn.cancel()
         self.listening = False
         self.turn = asyncio.create_task(self.event_turn(job))
+
+    def save_learner_setting(self, event: str, msg: dict):
+        """Tour finished, or new screen colours: saved to the signed-in
+        learner, so they follow them to other devices. Guests' settings stay
+        on the device. Nothing is spoken."""
+        if not self.learner:
+            return
+        if event == "tour_done":
+            self.learner["tour_completed_at"] = learners.now_iso()
+            self.background_job(learners.mark_tour_done, self.learner["id"])
+        else:
+            prefs = learners.clean_prefs(msg.get("prefs"))
+            if not prefs:
+                return
+            merged = {**learners.clean_prefs(self.learner.get("ui_prefs")), **prefs}
+            self.learner["ui_prefs"] = merged
+            self.background_job(learners.save_prefs, self.learner["id"], merged)
 
     async def event_turn(self, job):
         try:

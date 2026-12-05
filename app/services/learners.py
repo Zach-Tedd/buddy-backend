@@ -91,9 +91,13 @@ def is_sign_out_request(text: str) -> bool:
 
 # ---------------------------------------------------------------- lookups
 
+LEARNER_FIELDS = ("id, org_id, first_name, grade, class_section, preferred_language, "
+                  "is_active, tour_completed_at, ui_prefs")
+
+
 def find_by_code(code: str) -> dict | None:
     result = supabase.table("users") \
-        .select("id, org_id, first_name, grade, class_section, preferred_language, is_active") \
+        .select(LEARNER_FIELDS) \
         .eq("learner_code", code) \
         .eq("role", "student") \
         .execute()
@@ -102,7 +106,7 @@ def find_by_code(code: str) -> dict | None:
 
 def find_by_id(student_id: str) -> dict | None:
     result = supabase.table("users") \
-        .select("id, org_id, first_name, grade, class_section, preferred_language, is_active") \
+        .select(LEARNER_FIELDS) \
         .eq("id", student_id) \
         .execute()
     return result.data[0] if result.data else None
@@ -153,6 +157,32 @@ def learner_for_device(device: dict) -> tuple[dict | None, dict | None]:
         return None, None
     consent = active_consent(learner["id"])
     return (learner, consent) if consent else (None, None)
+
+
+# ---------------------------------------------------------------- device settings
+
+# Screen colours a learner can choose, with the default first.
+UI_CHOICES = {
+    "background": ("night", "blush"),
+    "shade": ("blush", "peach", "lilac"),
+    "accent": ("sun", "ocean", "forest", "rose"),
+}
+
+
+def clean_prefs(prefs) -> dict:
+    """Keeps only known settings with allowed values."""
+    if not isinstance(prefs, dict):
+        return {}
+    return {k: v for k, v in prefs.items() if k in UI_CHOICES and v in UI_CHOICES[k]}
+
+
+def mark_tour_done(student_id: str) -> None:
+    supabase.table("users").update({"tour_completed_at": now_iso()}) \
+        .eq("id", student_id).execute()
+
+
+def save_prefs(student_id: str, prefs: dict) -> None:
+    supabase.table("users").update({"ui_prefs": prefs}).eq("id", student_id).execute()
 
 
 # ---------------------------------------------------------------- messages

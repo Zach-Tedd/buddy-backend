@@ -9,7 +9,7 @@ import os
 import re
 
 from config import DEVICE_MENU
-from services import curriculum, practice
+from services import curriculum, learners, practice
 
 PROTOCOL_VERSION = 2
 
@@ -53,6 +53,8 @@ def state(learner: dict | None, subject: str, menu_items: list[dict]) -> dict:
             "first_name": learner.get("first_name"),
             "language": learner.get("preferred_language")
             if learner.get("preferred_language") in ("en", "sw") else None,
+            "prefs": learners.clean_prefs(learner.get("ui_prefs")),
+            "tour_needed": not learner.get("tour_completed_at"),
         }
     return {"type": "buddy", "event": "state", "learner": who,
             "subject": subject, "menu": menu_items}

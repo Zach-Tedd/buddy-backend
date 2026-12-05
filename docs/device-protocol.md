@@ -3,8 +3,8 @@
 How a Buddy device and the backend talk. The firmware and the backend are
 built against this file; a change to one side starts with a change here.
 
-Status: **v2**. Section 3 is built on the backend, apart from `tour_done` and
-`prefs` (next step). Sections marked *(new)* are not built in the firmware yet.
+Status: **v2**. Section 3 is built on the backend. Sections marked *(new)* are
+not built in the firmware yet.
 
 ## 1. Connection (built)
 
@@ -65,7 +65,12 @@ with an `event` field. Firmware that doesn't know `buddy` ignores it.
 ```
 
 - `learner` is `null` for a guest. The firmware then keeps its own
-  "tour shown" flag for the device.
+  "tour shown" flag and colours for the device.
+- `prefs` holds only the settings the learner has chosen; the firmware uses
+  its defaults for the rest. Values: `background` night (default) or blush;
+  `shade` blush (default), peach or lilac; `accent` sun (default), ocean,
+  forest or rose.
+- `tour_needed` is true until the learner finishes the tour on any device.
 - `menu` is the home screen, in order. The server decides it, so subjects
   can be added without new firmware. Icons are built into the firmware and
   chosen by `id`. An unknown `id` gets a plain circle with its title.
@@ -139,6 +144,10 @@ for the topic, or `null` for a guest or when the database is slow.
 | `{"type":"buddy","event":"sign_out"}` | Learner chose sign out |
 | `{"type":"buddy","event":"tour_done"}` | First-time tour finished |
 | `{"type":"buddy","event":"prefs","prefs":{"background":"blush","shade":"peach","accent":"ocean"}}` | Learner changed their colours |
+
+`tour_done` and `prefs` are saved to the signed-in learner without a spoken
+reply; for a guest the server ignores them. `prefs` may carry only the
+settings that changed.
 
 The server answers each one with voice and, where the screen changes, a
 `state` or `show` message. Voice commands such as "science", "quiz me" and
