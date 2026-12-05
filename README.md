@@ -314,7 +314,8 @@ Pictures are held in memory, so they assume a single server instance.
 4. Say "Hi ESP" or press button A and ask a question.
 
 Firmware that sends `"buddy_protocol": 2` in its `hello` also gets screen
-messages (who is signed in, the home menu) and can send button events; see
+messages (who is signed in, the home menu, answer and quiz screens with
+animations) and can send button events, including quiz answers; see
 [docs/device-protocol.md](docs/device-protocol.md).
 
 ---
@@ -341,7 +342,7 @@ app/
     mathspeech.py       Numbers between screen, speech and learners' answers
     tutor.py            Strand detection, interaction logging
     learners.py         Learner codes, sign-in rules, consent checks
-    screens.py          Screen messages for new device firmware
+    screens.py          Screen messages for new device firmware: state, answers, quizzes
     sessions.py         Device sessions and mastery levels
     content_loader.py   Curriculum loading, prompt summaries, language guess
     stt.py              Speech-to-text (Groq Whisper)

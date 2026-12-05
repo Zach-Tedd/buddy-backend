@@ -3,7 +3,8 @@
 How a Buddy device and the backend talk. The firmware and the backend are
 built against this file; a change to one side starts with a change here.
 
-Status: **draft v2**. Sections marked *(new)* are not built yet on either side.
+Status: **v2**. Section 3 is built on the backend, apart from `tour_done` and
+`prefs` (next step). Sections marked *(new)* are not built in the firmware yet.
 
 ## 1. Connection (built)
 
@@ -87,12 +88,15 @@ Answer to a question:
 
 - `title` is short and `text` is one or two sentences. Buddy speaks the
   full answer.
+- `title` is the topic's name, or `null` when the answer has no topic.
 - `visual` is one of:
   - `{"animation": "<id>"}`, a scene built into the firmware;
   - `{"image": "<url>"}`, a PNG to download, sized for the screen;
   - `null`.
 
-  An unknown animation id is skipped.
+  An unknown animation id is skipped. The server picks it from
+  `app/curriculum/g7/visuals.json`, by subject and sub-strand. Animation ids
+  so far: `mixture` (Science 2.1), `fraction_parts` (Maths 1.3).
 
 Quiz question:
 
@@ -108,8 +112,11 @@ Quiz question:
 ```
 
 - `options` is empty when the answer is a number or spoken.
-- `feedback` is `null` for a new question, or `"hint"`, `"correct"`,
-  `"reveal"` or `"unclear"` with a `message` field to show.
+- `feedback` says how the last answer went: `null` (a new quiz or a repeat),
+  `"hint"`, `"correct"`, `"reveal"` or `"unclear"`. `message` is text to show
+  with it: the hint, the "say A or B" reminder, or the right answer of the
+  question just revealed. It is `null` for `"correct"`. After `"correct"` or
+  `"reveal"` the question shown is already the next one.
 
 End of a quiz:
 
@@ -119,7 +126,8 @@ End of a quiz:
  "correct": 4, "total": 5, "level": "meeting"}
 ```
 
-`level` is the learner's mastery band, or `null` for a guest.
+`total` counts the questions answered. `level` is the learner's mastery band
+for the topic, or `null` for a guest or when the database is slow.
 
 ### 3.2 Device → server
 

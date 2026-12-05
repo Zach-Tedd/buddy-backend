@@ -123,3 +123,90 @@ def test_sign_in_with_a_scanned_card_then_out(monkeypatch):
     assert _buddy(s)[-1]["learner"] == {"first_name": "Wanjiru", "language": "sw"}
     _event(s, event="sign_out")
     assert s.learner is None and _buddy(s)[-1]["learner"] is None
+
+
+# ---------------------------------------------------------------- answer screens
+
+from services import practice  # noqa: E402
+
+
+def test_short_text_keeps_whole_sentences():
+    text = "A mixture is two or more substances mixed but not joined. " \
+           "We can separate them again. For example, sand and water can be separated by pouring them through filter paper into a beaker."
+    assert screens.short_text(text) == ("A mixture is two or more substances mixed but not joined. "
+                                        "We can separate them again.")
+    long = "word " * 60
+    assert len(screens.short_text(long)) <= 160 and screens.short_text(long).endswith("…")
+    assert screens.short_text("") == ""
+
+
+def test_answer_screen_has_topic_and_animation():
+    msg = screens.answer("science", "2.1", "Mixed, but not joined. More detail follows here.")
+    assert msg["screen"] == "answer" and msg["topic"] == {"id": "2.1", "title": "Mixtures"}
+    assert msg["title"] == "Mixtures" and msg["visual"] == {"animation": "mixture"}
+    plain = screens.answer("kiswahili", None, "Habari.")
+    assert plain["topic"] is None and plain["visual"] is None and plain["text"] == "Habari."
+
+
+def test_every_visual_points_at_a_real_sub_strand():
+    from services import curriculum
+    for subject, strands in screens.VISUALS.items():
+        cmap = curriculum.load_map(7, subject)
+        for strand_id, vis in strands.items():
+            assert curriculum.find_in_map(cmap, strand_id), (subject, strand_id)
+            assert set(vis) <= {"animation", "image"} and all(isinstance(v, str) for v in vis.values())
+
+
+# ---------------------------------------------------------------- quiz screens
+
+def _at_choice_item():
+    state, _ = practice.start("maths", "en", seed=1)
+    types = {i["id"]: i["type"] for i in practice._content(state)["items"]}
+    state.index = next(k for k, item_id in enumerate(state.item_ids) if types[item_id] == "choice")
+    return state
+
+
+def test_quiz_screen_for_a_two_choice_question():
+    state = _at_choice_item()
+    msg = screens.quiz(state, practice.ask(state))
+    item = practice._item(state)
+    assert msg["screen"] == "quiz" and msg["index"] == state.index + 1 and msg["total"] == 5
+    assert msg["topic"] == {"id": "1.3", "title": "Fractions"}
+    assert [o["key"] for o in msg["options"]] == ["A", "B"]
+    assert msg["question"] == item["prompt"]["en"] and msg["feedback"] is None
+
+
+def test_quiz_feedback_hint_then_correct():
+    state = _at_choice_item()
+    item = practice._item(state)
+    wrong = "A" if item["answer"] == "B" else "B"
+    hint = screens.quiz(state, practice.answer(state, wrong))
+    assert hint["feedback"] == "hint" and hint["message"]
+    right = screens.quiz(state, practice.answer(state, item["answer"]))
+    assert right["feedback"] == "correct" and right["index"] == hint["index"] + 1
+
+
+def test_quiz_done_summary():
+    state, _ = practice.start("maths", "en", seed=1)
+    turn = practice.answer(state, "stop")
+    msg = screens.quiz(state, turn, "meeting")
+    assert msg == {"type": "buddy", "event": "show", "screen": "quiz_done", "subject": "maths",
+                   "topic": {"id": "1.3", "title": "Fractions"}, "correct": 0, "total": 0,
+                   "level": "meeting"}
+
+
+def test_buttons_answer_quiz_questions_on_the_device(monkeypatch):
+    s = _session(monkeypatch)
+    s.screens, s.subject = True, "maths"
+    monkeypatch.setattr(firmware, "log_practice_event", lambda **kw: None)
+    _event(s, event="select", id="quiz")
+    first = _buddy(s)[-1]
+    assert first["screen"] == "quiz" and first["index"] == 1
+    _event(s, event="answer", key="A")
+    assert _buddy(s)[-1]["screen"] == "quiz"
+
+
+def test_answer_button_outside_a_quiz_is_ignored(monkeypatch):
+    s = _session(monkeypatch)
+    asyncio.run(s.on_text(json.dumps({"type": "buddy", "event": "answer", "key": "A"})))
+    assert s.turn is None

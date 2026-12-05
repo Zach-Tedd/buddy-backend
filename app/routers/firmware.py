@@ -393,6 +393,8 @@ class VoiceSession:
             job = self.sign_in_turn(msg["code"], code=msg["code"])
         elif event == "sign_out" and self.learner:
             job = self.sign_out_turn("")
+        elif event == "answer" and msg.get("key") in ("A", "B") and self.practice:
+            job = self.practice_turn(msg["key"])
         else:
             return
         if self.turn and not self.turn.done():
@@ -505,6 +507,7 @@ class VoiceSession:
     async def practice_turn(self, said: str, language: str | None = None) -> str:
         """Starts practice, or handles an answer during practice. Returns the
         language Buddy spoke in."""
+        level = None
         if self.practice is None:
             if language is None:
                 language = "sw" if detect_language(said) == "sw" else "en"
@@ -519,10 +522,19 @@ class VoiceSession:
             if turn.done:
                 self.practice = None
                 if self.learner and state.answered:
-                    self.background_job(
+                    progress = self.background_job(
                         sessions.update_progress, self.learner, state.subject, state.grade,
                         state.sub_strand_id, state.title,
                     )
+                    if self.screens:
+                        # The summary screen shows the new level, so wait
+                        # for it; a slow database only delays the screen.
+                        try:
+                            level = await asyncio.wait_for(asyncio.shield(progress), 3)
+                        except Exception:
+                            level = None
+        if self.screens and state is not None:
+            await self.send_json(screens.quiz(state, turn, level))
         await self.speak(turn.say, language, display=turn.show)
         return language
 
@@ -547,12 +559,13 @@ class VoiceSession:
                     await previous
                 except Exception:
                     pass
-            await asyncio.to_thread(fn, *args, **kwargs)
+            return await asyncio.to_thread(fn, *args, **kwargs)
 
         job = asyncio.create_task(run())
         self._last_job = job
         self.background.add(job)
         job.add_done_callback(self.background.discard)
+        return job
 
     async def sign_in_turn(self, said: str, code: str | None = None) -> str:
         """Signs a learner in from the code on their card: spoken, or read
@@ -639,6 +652,7 @@ class VoiceSession:
             if self.subject == "kiswahili" or detect_language(answer) == "sw":
                 language = "sw"
             await self.send_json({"type": "llm", "emotion": "happy", "session_id": self.session_id})
+            strand_id = reply.strand_id or extract_strand(answer)
 
             job = asyncio.create_task(asyncio.to_thread(
                 log_interaction,
@@ -648,7 +662,7 @@ class VoiceSession:
                 language=detect_language(question),
                 subject=self.subject,
                 grade=7,
-                strand_id=reply.strand_id or extract_strand(answer),
+                strand_id=strand_id,
                 answer=answer,
                 latency_ms=latency_ms,
                 ai_model=reply.model,
@@ -659,6 +673,8 @@ class VoiceSession:
             job.add_done_callback(self.background.discard)
 
             spoke = True
+            if self.screens:
+                await self.send_json(screens.answer(self.subject, strand_id, answer, language))
             await self.speak(answer, language)
 
         except asyncio.CancelledError:

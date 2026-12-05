@@ -71,3 +71,15 @@ Run `python scripts/validate_curriculum.py` (the test suite runs it too):
 3. A native Kiswahili speaker reviews every `sw` text, then sets
    `sw_status` to `native_reviewed`.
 4. Content is used with learners only once both reviews are done.
+
+## Visuals
+
+`g7/visuals.json` says which built-in device animation (or picture URL)
+goes with a sub-strand, by subject:
+
+```json
+{"science": {"2.1": {"animation": "mixture"}}}
+```
+
+The device shows it with answers on that sub-strand. Only add an animation
+id the firmware has; the device skips ids it doesn't know.
