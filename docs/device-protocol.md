@@ -1,0 +1,171 @@
+# Buddy device protocol
+
+How a Buddy device and the backend talk. The firmware and the backend are
+built against this file; a change to one side starts with a change here.
+
+Status: **draft v2**. Sections marked *(new)* are not built yet on either side.
+
+## 1. Connection (built)
+
+1. On boot the device sends `POST /buddy/ota/` with its MAC address in the
+   `Device-Id` header.
+2. If the MAC is registered and active, the reply carries the WebSocket URL
+   and a signed token. Unregistered devices are refused and logged.
+3. The device opens `WS /buddy/ws` with `Authorization: Bearer <token>`
+   and sends `hello`. The server answers `hello` with its audio settings.
+
+Audio is Opus, 16 kHz mono, 60 ms frames, sent as raw binary WebSocket
+messages in both directions.
+
+## 2. Messages the device already understands (built)
+
+These come from the upstream open-source firmware and stay as they are, so
+older firmware keeps working.
+
+| Direction | Message | Meaning |
+|---|---|---|
+| device → server | `{"type":"hello", ...}` | Start of session |
+| device → server | `{"type":"listen","state":"start","mode":"auto"}` | Start listening; the server detects the end of speech |
+| device → server | `{"type":"listen","state":"stop"}` | Stop listening (manual mode) |
+| device → server | `{"type":"abort"}` | Learner interrupted; stop speaking |
+| server → device | `{"type":"stt","text":"..."}` | What the learner said |
+| server → device | `{"type":"llm","emotion":"thinking"}` | Buddy is working on an answer |
+| server → device | `{"type":"tts","state":"start" / "sentence_start" / "stop"}` | Speaking; `sentence_start` carries the text spoken so far |
+| server → device | `{"type":"mcp", ...}` | Tool call; used to show a picture by URL |
+
+## 3. Buddy messages *(new)*
+
+Everything the new screens need travels in one message type, `buddy`,
+with an `event` field. Firmware that doesn't know `buddy` ignores it.
+
+### 3.1 Server → device
+
+**`state`**: who is signed in and what the home screen offers. Sent after
+`hello`, and again whenever any of it changes.
+
+```json
+{
+  "type": "buddy", "event": "state",
+  "learner": {
+    "first_name": "Wanjiru",
+    "language": "sw",
+    "prefs": {"background": "night", "shade": "blush", "accent": "sun"},
+    "tour_needed": true
+  },
+  "subject": "maths",
+  "menu": [
+    {"id": "maths",     "kind": "subject", "title": {"en": "Maths",     "sw": "Hisabati"}},
+    {"id": "science",   "kind": "subject", "title": {"en": "Science",   "sw": "Sayansi"}},
+    {"id": "kiswahili", "kind": "subject", "title": {"en": "Kiswahili", "sw": "Kiswahili"}},
+    {"id": "quiz",      "kind": "action",  "title": {"en": "Quiz me",   "sw": "Nipe mazoezi"}},
+    {"id": "camera",    "kind": "action",  "title": {"en": "Camera",    "sw": "Kamera"}}
+  ]
+}
+```
+
+- `learner` is `null` for a guest. The firmware then keeps its own
+  "tour shown" flag for the device.
+- `menu` is the home screen, in order. The server decides it, so subjects
+  can be added without new firmware. Icons are built into the firmware and
+  chosen by `id`. An unknown `id` gets a plain circle with its title.
+
+**`show`**: what to put on screen. Sent before Buddy starts speaking, so
+the screen and the voice start together.
+
+Answer to a question:
+
+```json
+{
+  "type": "buddy", "event": "show", "screen": "answer",
+  "subject": "science",
+  "topic": {"id": "2.1", "title": "Mixtures"},
+  "title": "A mixture",
+  "text": "Mixed, but not joined. We can separate them again.",
+  "visual": {"animation": "mixture"}
+}
+```
+
+- `title` is short and `text` is one or two sentences. Buddy speaks the
+  full answer.
+- `visual` is one of:
+  - `{"animation": "<id>"}`, a scene built into the firmware;
+  - `{"image": "<url>"}`, a PNG to download, sized for the screen;
+  - `null`.
+
+  An unknown animation id is skipped.
+
+Quiz question:
+
+```json
+{
+  "type": "buddy", "event": "show", "screen": "quiz",
+  "subject": "maths", "topic": {"id": "1.3", "title": "Fractions"},
+  "index": 2, "total": 5,
+  "question": "Which is bigger: 1/6 or 1/4?",
+  "options": [{"key": "A", "text": "1/6"}, {"key": "B", "text": "1/4"}],
+  "feedback": null
+}
+```
+
+- `options` is empty when the answer is a number or spoken.
+- `feedback` is `null` for a new question, or `"hint"`, `"correct"`,
+  `"reveal"` or `"unclear"` with a `message` field to show.
+
+End of a quiz:
+
+```json
+{"type": "buddy", "event": "show", "screen": "quiz_done",
+ "subject": "maths", "topic": {"id": "1.3", "title": "Fractions"},
+ "correct": 4, "total": 5, "level": "meeting"}
+```
+
+`level` is the learner's mastery band, or `null` for a guest.
+
+### 3.2 Device → server
+
+| Message | When |
+|---|---|
+| `{"type":"buddy","event":"select","id":"science"}` | Learner opened a home option with B |
+| `{"type":"buddy","event":"answer","key":"A"}` | Learner pressed A or B on a quiz question |
+| `{"type":"buddy","event":"sign_in","code":"482915"}` | Camera read a learner card's QR code |
+| `{"type":"buddy","event":"sign_out"}` | Learner chose sign out |
+| `{"type":"buddy","event":"tour_done"}` | First-time tour finished |
+| `{"type":"buddy","event":"prefs","prefs":{"background":"blush","shade":"peach","accent":"ocean"}}` | Learner changed their colours |
+
+The server answers each one with voice and, where the screen changes, a
+`state` or `show` message. Voice commands such as "science", "quiz me" and
+"sign out" keep working and produce the same messages.
+
+## 4. Buttons and screens on the device *(new, firmware only)*
+
+| Where | A | B |
+|---|---|---|
+| Asleep | Wake (no wake word needed) | — |
+| Home | Next option | Open option |
+| Inside a subject | Back to home | — |
+| Quiz with two options | Answer A | Answer B |
+| Camera | Back | Take photo |
+
+After waking, conversation is hands-free: the device listens, the server
+detects the end of speech, and the device listens again after Buddy
+finishes. After 30 seconds without speech the server ends the voice
+session and the device goes back to home; after 2 minutes without a button
+press it sleeps.
+
+First-time tour: 6 screens, built into the firmware so it works before
+sign-in. It plays when `tour_needed` is true, or on a device's first boot
+for guests. It replays when the learner says "help" or presses A and B
+together.
+
+## 5. Camera *(new, later step)*
+
+The device sends the photo as a JPEG over HTTP to `POST /buddy/photo`,
+using the same token as the WebSocket. The server explains it in the open
+voice session with a `show` (`screen: "photo"`) and speech. Photos are
+never stored.
+
+## 6. Versions
+
+The device includes `"buddy_protocol": 2` in its `hello`. The server sends
+`buddy` messages only to devices that declare version 2 or higher, so
+devices running older firmware are not affected.
