@@ -30,7 +30,7 @@ from auth import (
 )
 from config import DEFAULT_DEVICE_SUBJECT, DEVICE_TOKEN_SECRET, PUBLIC_BASE_URL
 from database import supabase
-from services import images, learners, practice, sessions, stt, tts
+from services import images, learners, practice, screens, sessions, stt, tts
 from services.ai import SUBJECT_PROMPTS, ask_ai_detailed
 from services.audio import (
     FRAME_MS,
@@ -209,6 +209,8 @@ class VoiceSession:
         self.db_session: str | None = None
         self.db_session_started = time.monotonic()
         self.turns = 0
+        # Firmware that declares the Buddy protocol gets screen messages.
+        self.screens = False
 
     # -- sending --
 
@@ -263,6 +265,12 @@ class VoiceSession:
                 await self.send_json({"type": "tts", "state": "stop", "session_id": self.session_id})
             except Exception:
                 pass
+
+    async def send_state(self):
+        """Tells new firmware who is signed in and what the home screen shows."""
+        if self.screens:
+            await self.send_json(screens.state(
+                self.learner, self.subject, screens.menu(set(SUBJECT_PROMPTS))))
 
     # -- receiving --
 
@@ -341,6 +349,8 @@ class VoiceSession:
                     "frame_duration": FRAME_MS,
                 },
             })
+            self.screens = screens.is_supported(msg)
+            await self.send_state()
 
         elif kind == "listen":
             state = msg.get("state")
@@ -368,7 +378,52 @@ class VoiceSession:
             if isinstance(payload, dict) and payload.get("error"):
                 print(f"Buddy firmware: device tool call failed: {payload['error']}")
 
+        elif kind == "buddy":
+            self.on_buddy_event(msg)
+
         # Other message types are not used.
+
+    def on_buddy_event(self, msg: dict):
+        """Button and camera events from new firmware. Each one is handled
+        like a spoken turn, replacing any turn still running."""
+        event = msg.get("event")
+        if event == "select" and isinstance(msg.get("id"), str):
+            job = self.select_turn(msg["id"])
+        elif event == "sign_in" and isinstance(msg.get("code"), str):
+            job = self.sign_in_turn(msg["code"], code=msg["code"])
+        elif event == "sign_out" and self.learner:
+            job = self.sign_out_turn("")
+        else:
+            return
+        if self.turn and not self.turn.done():
+            self.turn.cancel()
+        self.listening = False
+        self.turn = asyncio.create_task(self.event_turn(job))
+
+    async def event_turn(self, job):
+        try:
+            await job
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:
+            print(f"Buddy firmware: event failed for device {self.device['device_id']}: {e!r}")
+
+    async def select_turn(self, item_id: str):
+        """The learner opened a home screen option with button B."""
+        language = self.learner_language()
+        if item_id in SUBJECT_PROMPTS:
+            self.subject, self.practice = item_id, None
+            reply, language = _SWITCH_CONFIRM[item_id]
+            await self.send_state()
+            await self.speak(reply, language)
+        elif item_id == "quiz":
+            self.practice = None
+            await self.practice_turn("", language=language)
+
+    def learner_language(self) -> str:
+        if self.learner and self.learner.get("preferred_language") in ("en", "sw"):
+            return self.learner["preferred_language"]
+        return "en"
 
     async def show_picture(self, image_id: str):
         """Asks the device to download and display a picture."""
@@ -447,11 +502,12 @@ class VoiceSession:
         self.vad.reset()
         self.turn = asyncio.create_task(self.handle_turn(pcm))
 
-    async def practice_turn(self, said: str) -> str:
+    async def practice_turn(self, said: str, language: str | None = None) -> str:
         """Starts practice, or handles an answer during practice. Returns the
         language Buddy spoke in."""
         if self.practice is None:
-            language = "sw" if detect_language(said) == "sw" else "en"
+            if language is None:
+                language = "sw" if detect_language(said) == "sw" else "en"
             state, turn = practice.start(self.subject, language)
             self.practice = state
         else:
@@ -498,10 +554,11 @@ class VoiceSession:
         self.background.add(job)
         job.add_done_callback(self.background.discard)
 
-    async def sign_in_turn(self, said: str) -> str:
-        """Signs a learner in from the code on their card."""
+    async def sign_in_turn(self, said: str, code: str | None = None) -> str:
+        """Signs a learner in from the code on their card: spoken, or read
+        from the card's QR code by the camera (`code`)."""
         language = "sw" if detect_language(said) == "sw" else "en"
-        code = learners.extract_code(said)
+        code = code if code is not None else learners.extract_code(said)
         if not code:
             key = "invalid" if self.awaiting_code else "ask_code"
             self.awaiting_code = not self.awaiting_code
@@ -521,6 +578,7 @@ class VoiceSession:
         await self.open_db_session()
         if learner.get("preferred_language") in ("en", "sw"):
             language = learner["preferred_language"]
+        await self.send_state()
         await self.speak(learners.message("welcome", language, name=learner["first_name"]), language)
         return language
 
@@ -531,6 +589,7 @@ class VoiceSession:
         await self.close_db_session()
         self.learner, self.consent = None, None
         await self.open_db_session()
+        await self.send_state()
         await self.speak(learners.message("signed_out", language, name=name), language)
         return language
 
@@ -567,6 +626,7 @@ class VoiceSession:
                 self.subject = switch_to
                 reply, language = _SWITCH_CONFIRM[switch_to]
                 spoke = True
+                await self.send_state()
                 await self.speak(reply, language)
                 return
 

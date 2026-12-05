@@ -9,7 +9,6 @@ Two providers serve the same Microsoft neural voices:
 import re
 from xml.sax.saxutils import escape
 
-import edge_tts
 import httpx
 
 from config import (
@@ -90,6 +89,11 @@ async def _synthesize_azure(text: str, voice: str) -> bytes:
 
 
 async def _synthesize_edge(text: str, voice: str) -> bytes:
+    # Imported only when used: edge-tts loads aiohttp, which reads the
+    # computer's certificate store at import time and fails on machines with
+    # a damaged certificate, even when Azure is the voice in use.
+    import edge_tts
+
     mp3 = bytearray()
     async for chunk in edge_tts.Communicate(text, voice).stream():
         if chunk["type"] == "audio":

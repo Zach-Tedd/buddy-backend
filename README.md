@@ -289,6 +289,7 @@ network. They also run on every push and pull request (GitHub Actions).
 | `STORE_TRANSCRIPTS` | no | Master switch, default off. When on, a learner's words are stored only if their consent also allows it |
 | `TTS_VOICE_EN`, `TTS_VOICE_SW` | no | Defaults `en-KE-AsiliaNeural`, `sw-KE-ZuriNeural` |
 | `DEFAULT_DEVICE_SUBJECT` | no | `science` (default), `kiswahili` or `ai_literacy` |
+| `DEVICE_MENU` | no | Device home screen in order, default `maths,science,kiswahili,quiz`. Subjects without a tutor are skipped |
 | `PUBLIC_BASE_URL` | no | e.g. `https://buddy.up.railway.app`; otherwise taken from the request |
 
 ## Deployment
@@ -311,6 +312,10 @@ Pictures are held in memory, so they assume a single server instance.
    row with `device_id` = that MAC (lowercase, colon-separated), the
    school's `org_id` and `is_active = true`, then restart the device.
 4. Say "Hi ESP" or press button A and ask a question.
+
+Firmware that sends `"buddy_protocol": 2` in its `hello` also gets screen
+messages (who is signed in, the home menu) and can send button events; see
+[docs/device-protocol.md](docs/device-protocol.md).
 
 ---
 
@@ -336,6 +341,7 @@ app/
     mathspeech.py       Numbers between screen, speech and learners' answers
     tutor.py            Strand detection, interaction logging
     learners.py         Learner codes, sign-in rules, consent checks
+    screens.py          Screen messages for new device firmware
     sessions.py         Device sessions and mastery levels
     content_loader.py   Curriculum loading, prompt summaries, language guess
     stt.py              Speech-to-text (Groq Whisper)
