@@ -59,6 +59,10 @@ Shared by voice and text ([services/ai.py](app/services/ai.py)).
    model is down, Buddy answers from the closest question in its curriculum
    notes, or says honestly that it can't answer right now. Optionally a context note is added, e.g. that a
    picture is on the student's screen.
+   On the device, answers are streamed: `DEVICE_LLM` (a fast model) is tried
+   first, Buddy starts speaking as soon as the first sentence is written,
+   and the tutor sees the last few questions of the conversation. Railway's
+   logs show a `Buddy timing:` line for every question.
 3. **Topic tag.** The model starts each answer with a hidden sub-strand
    tag like `[2.1]`. It is removed before the answer is shown or spoken and
    records what was taught (older text is still scanned as a fallback).
@@ -278,6 +282,7 @@ network. They also run on every push and pull request (GitHub Actions).
 | `LLM_API_KEY` | yes | Language model key (`DEEPSEEK_API_KEY` also accepted) |
 | `LLM_BASE_URL`, `LLM_MODEL` | no | Defaults `https://api.deepseek.com`, `deepseek-flash`; any OpenAI-compatible API works |
 | `LLM_FALLBACKS` | recommended | Backup models, tried in order: comma-separated `base_url\|model\|KEY_ENV_NAME`, e.g. `https://api.groq.com/openai/v1\|openai/gpt-oss-20b\|GROQ_API_KEY` |
+| `DEVICE_LLM` | recommended | A fast model tried first for answers on the device, same form, e.g. `https://api.groq.com/openai/v1\|openai/gpt-oss-120b\|GROQ_API_KEY`. The usual chain follows if it fails |
 | `LLM_TIMEOUT_S`, `LLM_COOLDOWN_S` | no | Per-call timeout (default 12 s) and how long a failed model is skipped (default 60 s) |
 | `ADMIN_API_KEY` | yes | Admin endpoints |
 | `DEVICE_TOKEN_SECRET` | for voice | Long random string; signs device tokens |

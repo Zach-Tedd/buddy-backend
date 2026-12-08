@@ -51,6 +51,41 @@ def split_sentences(text: str, min_chars: int = 40) -> list[str]:
     return chunks
 
 
+class SentenceBuffer:
+    """Splits text into sentences as it arrives piece by piece, with the same
+    merging of short sentences as split_sentences(), so speaking can start
+    while the rest of the answer is still being written."""
+
+    def __init__(self, min_chars: int = 40, first_min_chars: int = 12):
+        self.min_chars = min_chars
+        # The first sentence goes out sooner, so Buddy starts talking quickly.
+        self.first_min_chars = first_min_chars
+        self.sent_any = False
+        self.buffer = ""   # text after the last complete sentence
+        self.held = ""     # complete but short sentences, waiting for more
+
+    def add(self, piece: str) -> list[str]:
+        self.buffer += piece
+        parts = _SENTENCE_END.split(self.buffer)
+        self.buffer = parts[-1]
+        ready = []
+        for part in parts[:-1]:
+            part = clean_for_speech(part)
+            if not part:
+                continue
+            self.held = f"{self.held} {part}".strip()
+            if len(self.held) >= (self.min_chars if self.sent_any else self.first_min_chars):
+                ready.append(self.held)
+                self.held = ""
+                self.sent_any = True
+        return ready
+
+    def flush(self) -> list[str]:
+        rest = clean_for_speech(f"{self.held} {self.buffer}")
+        self.held = self.buffer = ""
+        return [rest] if rest else []
+
+
 def voice_for(language: str) -> str:
     return TTS_VOICE_SW if language == "sw" else TTS_VOICE_EN
 

@@ -1,6 +1,6 @@
 import re
 
-from services import curriculum
+from services import curriculum, llm
 from services.content_loader import (
     build_curriculum_summary,
     detect_language,
@@ -216,3 +216,76 @@ def history_entry(question: str, reply: Reply) -> list[dict]:
     tag = f"[{reply.strand_id}] " if reply.strand_id else ""
     return [{"role": "user", "content": question},
             {"role": "assistant", "content": tag + reply.text}]
+
+
+class StreamedAnswer:
+    """An answer read piece by piece as the model writes it (see
+    `stream_answer`). Iterating yields the answer text without its topic tag;
+    afterwards `text`, `model` and `strand_id` describe the whole answer."""
+
+    def __init__(self, pieces, fallback):
+        self._pieces = pieces
+        self._fallback = fallback
+        self.text = ""
+        self.model = ""
+        self.strand_id: str | None = None
+
+    @staticmethod
+    def _untag(head: str) -> tuple[str, str | None]:
+        """Like split_tag, but keeps trailing spaces: more text follows."""
+        m = _TAG.match(head)
+        if not m:
+            return head.lstrip(), None
+        tag = m.group(1)
+        return head[m.end():], (None if tag.lower() == "none" else tag)
+
+    def __iter__(self):
+        head = ""        # the start of the answer, until the tag is settled
+        settled = False
+        try:
+            for model, piece in self._pieces:
+                self.model = model
+                if settled:
+                    self.text += piece
+                    yield piece
+                    continue
+                head += piece
+                # A tag looks like "[2.1] "; decide once it can't still be one.
+                if head.lstrip().startswith("[") and "]" not in head and len(head) < 24:
+                    continue
+                settled = True
+                rest, self.strand_id = self._untag(head)
+                if rest:
+                    self.text += rest
+                    yield rest
+            if not settled and head:
+                rest, self.strand_id = self._untag(head)
+                self.text += rest
+                if rest:
+                    yield rest
+        except AllProvidersFailed as e:
+            print(f"WARNING: all language models failed ({e}); answering from notes")
+            self.model = OFFLINE_MODEL
+            self.text = self._fallback()
+            yield self.text
+
+
+def stream_answer(question: str, subject: str = "science",
+                  context_note: str | None = None,
+                  history: list[dict] | None = None) -> StreamedAnswer:
+    """Like ask_ai_detailed(device=True), but the answer can be spoken while
+    it is still being written. Uses the fast device model first when
+    DEVICE_LLM is set. Iterating blocks; run it in a thread."""
+    system_prompt = SUBJECT_PROMPTS.get(subject, SCIENCE_PROMPT_G7) + DEVICE_STYLE
+    if context_note:
+        system_prompt = f"{system_prompt}\nCONTEXT FOR THIS QUESTION: {context_note}\n"
+    messages = [{"role": "system", "content": system_prompt},
+                *(history or [])[-2 * HISTORY_TURNS:],
+                {"role": "user", "content": question}]
+
+    def fallback() -> str:
+        language = "sw" if subject == "kiswahili" else detect_language(question)
+        strands = SUBJECT_STRANDS.get(subject, SUBJECT_STRANDS["science"])
+        return offline_answer(question, strands, language)
+
+    return StreamedAnswer(llm.chat_stream(messages, 220, first=llm.device_provider), fallback)
