@@ -44,3 +44,23 @@ def test_azure_request_shape(monkeypatch):
     assert seen["url"] == "https://southafricanorth.tts.speech.microsoft.com/cognitiveservices/v1"
     assert seen["headers"]["X-Microsoft-OutputFormat"] == "raw-16khz-16bit-mono-pcm"
     assert "sw-KE-ZuriNeural" in seen["body"]
+
+
+def test_sentence_buffer_matches_split_sentences_and_starts_early():
+    text = ("Mixed, but not joined. Sand and water share the beaker, but each stays itself. "
+            "Why? Because they don't react with each other. Can you name one?")
+    buffer = tts.SentenceBuffer()
+    out = []
+    for i in range(0, len(text), 7):
+        out += buffer.add(text[i:i + 7])
+    out += buffer.flush()
+    assert out[0] == "Mixed, but not joined."          # the key idea goes out alone
+    assert " ".join(out) == " ".join(tts.split_sentences(text))
+    assert all(len(s) >= 40 for s in out[1:-1])
+
+
+def test_sentence_buffer_holds_unfinished_text():
+    buffer = tts.SentenceBuffer()
+    assert buffer.add("A mixture is two or more") == []
+    assert buffer.add(" substances. And") == ["A mixture is two or more substances."]
+    assert buffer.flush() == ["And"]

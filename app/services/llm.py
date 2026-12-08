@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from openai import OpenAI
 
 from config import (
+    DEVICE_LLM,
     LLM_API_KEY,
     LLM_BASE_URL,
     LLM_COOLDOWN_S,
@@ -87,6 +88,29 @@ def _build_providers() -> list[Provider]:
 providers: list[Provider] = _build_providers()
 _lock = threading.Lock()
 
+
+def _build_device_provider() -> Provider | None:
+    """DEVICE_LLM: one `base_url|model|KEY_ENV_NAME` entry tried first for
+    answers on the Buddy device, where speed matters most."""
+    entries = parse_fallbacks(DEVICE_LLM)
+    if not entries:
+        return None
+    base_url, model, key = entries[0]
+    return Provider(name=model, model=model,
+                    client=OpenAI(api_key=key, base_url=base_url,
+                                  timeout=LLM_TIMEOUT_S, max_retries=0))
+
+
+device_provider: Provider | None = _build_device_provider()
+
+
+def _extra(model: str) -> dict:
+    # Reasoning models think before answering; for short spoken answers keep
+    # that brief and out of the reply.
+    if model.startswith("openai/gpt-oss"):
+        return {"extra_body": {"reasoning_effort": "low", "include_reasoning": False}}
+    return {}
+
 # Kept for code that only needs one client (and for existing imports).
 client = providers[0].client
 
@@ -114,6 +138,49 @@ def chat(messages: list[dict], max_tokens: int, json_mode: bool = False) -> Repl
         except Exception as e:  # any provider error means: try the next one
             with _lock:
                 p.failed_at = time.monotonic()
+            errors.append(f"{p.name}: {type(e).__name__}")
+            print(f"WARNING: LLM provider {p.name} failed: {e}")
+    raise AllProvidersFailed("; ".join(errors))
+
+
+def _order(first: Provider | None) -> list[Provider]:
+    now = time.monotonic()
+    chain = ([first] if first else []) + [p for p in providers if p is not first]
+    ready = [p for p in chain if not p.cooling_down(now)]
+    return ready or chain
+
+
+def chat_stream(messages: list[dict], max_tokens: int, first: Provider | None = None):
+    """Yields (model, text) pieces of the reply as the model writes it, so
+    speaking can start before the answer is finished. Tries `first`, then the
+    usual chain; a provider is only abandoned before it has said anything.
+    Blocking iterator; run it in a thread. Raises AllProvidersFailed."""
+    errors = []
+    for p in _order(first):
+        said_something = False
+        try:
+            stream = p.client.chat.completions.create(
+                model=p.model, messages=messages, max_tokens=max_tokens,
+                stream=True, **_extra(p.model))
+            for chunk in stream:
+                if not chunk.choices:
+                    continue
+                piece = chunk.choices[0].delta.content or ""
+                if piece:
+                    said_something = True
+                    yield p.name, piece
+            if not said_something:
+                raise ValueError("empty reply")
+            with _lock:
+                p.failed_at = 0.0
+            return
+        except Exception as e:
+            with _lock:
+                p.failed_at = time.monotonic()
+            if said_something:
+                # Half an answer is better than starting again: keep it.
+                print(f"WARNING: LLM provider {p.name} stopped mid-answer: {e}")
+                return
             errors.append(f"{p.name}: {type(e).__name__}")
             print(f"WARNING: LLM provider {p.name} failed: {e}")
     raise AllProvidersFailed("; ".join(errors))

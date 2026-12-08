@@ -32,8 +32,9 @@ from config import DEFAULT_DEVICE_SUBJECT, DEVICE_TOKEN_SECRET, PUBLIC_BASE_URL
 from database import supabase
 from services import images, learners, practice, screens, sessions, stt, tts
 from services.ai import (
-    HISTORY_TURNS, OFFLINE_MODEL, SUBJECT_PROMPTS, ask_ai_detailed, history_entry,
+    HISTORY_TURNS, OFFLINE_MODEL, SUBJECT_PROMPTS, history_entry, stream_answer,
 )
+from services.llm import Reply
 from services.audio import (
     FRAME_MS,
     SAMPLE_RATE,
@@ -220,6 +221,7 @@ class VoiceSession:
         # Database setup runs alongside the device's hello, not before it.
         self.setup_task: asyncio.Task | None = None
         self.connected_at = time.monotonic()
+        self.first_audio_at: float | None = None
 
     # -- sending --
 
@@ -246,29 +248,71 @@ class VoiceSession:
         sentences = tts.split_sentences(tts.clean_for_speech(text))
         if not sentences:
             return
-        # Synthesise every sentence at once; play them in order as they finish.
-        jobs = [asyncio.create_task(tts.synthesize(s, language)) for s in sentences]
+
+        async def given():
+            for s in sentences:
+                yield s
+
+        await self.speak_from(given(), language, display)
+
+    async def speak_from(self, sentences, language, display: str | None = None):
+        """Speaks sentences as they arrive (an async iterator), so speaking can
+        start while an answer is still being written. Each sentence is
+        synthesised as soon as it arrives and played in order. `language` is
+        a code, or a function choosing it from the first sentence."""
+        jobs: asyncio.Queue = asyncio.Queue()
+        started: list[asyncio.Task] = []
+        said: list[str] = []
         self.play_end = None
-        try:
-            await self.send_json({"type": "tts", "state": "start", "session_id": self.session_id})
-            for i, job in enumerate(jobs):
+
+        async def produce():
+            lang = language
+            try:
+                async for s in sentences:
+                    if callable(lang):
+                        lang = lang(s)
+                    job = asyncio.create_task(tts.synthesize(s, lang))
+                    started.append(job)
+                    await jobs.put((s, job))
+            finally:
+                await jobs.put(None)
+
+        async def play():
+            opened = False
+            while True:
+                item = await jobs.get()
+                if item is None:
+                    break
+                sentence, job = item
                 pcm = await job
+                if not opened:
+                    await self.send_json({"type": "tts", "state": "start", "session_id": self.session_id})
+                    opened = True
+                said.append(sentence)
                 packets = await asyncio.to_thread(encode_opus, pcm) if pcm else []
                 # The device replaces its on-screen text with each sentence_start,
                 # so send everything said so far: the screen shows the answer as
                 # a paragraph that grows while Buddy speaks.
                 await self.send_json({
                     "type": "tts", "state": "sentence_start",
-                    "text": display or " ".join(sentences[: i + 1]),
+                    "text": display or " ".join(said),
                     "session_id": self.session_id,
                 })
+                if self.first_audio_at is None:
+                    self.first_audio_at = time.monotonic()
                 for packet in packets:
                     await self.send_audio(packet)
             # Let the last frames play before telling the device we're done.
             if self.play_end:
                 await asyncio.sleep(max(0.0, self.play_end - time.monotonic()))
+
+        producer = asyncio.create_task(produce())
+        try:
+            await play()
+            await producer
         finally:
-            for job in jobs:
+            producer.cancel()
+            for job in started:
                 job.cancel()
             try:
                 await self.send_json({"type": "tts", "state": "stop", "session_id": self.session_id})
@@ -662,6 +706,39 @@ class VoiceSession:
         await self.speak(learners.message("signed_out", language, name=name), language)
         return language
 
+    async def pieces_of(self, streamed):
+        """The pieces of a streamed answer, read in a thread as the model
+        writes them."""
+        loop = asyncio.get_running_loop()
+        queue: asyncio.Queue = asyncio.Queue()
+        done = object()
+
+        def read():
+            try:
+                for piece in streamed:
+                    loop.call_soon_threadsafe(queue.put_nowait, piece)
+            except Exception as e:
+                print(f"Buddy firmware: answer stream failed: {e!r}")
+            finally:
+                loop.call_soon_threadsafe(queue.put_nowait, done)
+
+        reader = asyncio.create_task(asyncio.to_thread(read))
+        self.background.add(reader)
+        reader.add_done_callback(self.background.discard)
+        while True:
+            piece = await queue.get()
+            if piece is done:
+                return
+            yield piece
+
+    async def answer_started(self, streamed, first_sentence: str, language: str):
+        """The first sentence of an answer is ready: tell the device, and show
+        the answer screen (topic, key idea, animation) on new firmware."""
+        await self.send_json({"type": "llm", "emotion": "happy", "session_id": self.session_id})
+        if self.screens:
+            await self.send_json(screens.answer(
+                self.subject, streamed.strand_id, first_sentence, language))
+
     async def handle_turn(self, pcm: bytes):
         started = time.monotonic()
         language = "en"
@@ -701,19 +778,52 @@ class VoiceSession:
                 return
 
             await self.send_json({"type": "llm", "emotion": "thinking", "session_id": self.session_id})
+            heard_at = time.monotonic()
             picture_note = await self.prepare_picture(question)
             note = " ".join(n for n in (picture_note, self.learner_note) if n) or None
-            reply = await asyncio.to_thread(
-                ask_ai_detailed, question, self.subject, note, self.history, True)
-            answer = reply.text
-            if reply.model != OFFLINE_MODEL:
-                self.history = (self.history + history_entry(question, reply))[-2 * HISTORY_TURNS:]
-            latency_ms = int((time.monotonic() - started) * 1000)
+            streamed = stream_answer(question, self.subject, note, self.history)
+            timing = {"first_text": None}
 
-            if self.subject == "kiswahili" or detect_language(answer) == "sw":
-                language = "sw"
-            await self.send_json({"type": "llm", "emotion": "happy", "session_id": self.session_id})
+            def choose_language(first: str) -> str:
+                # Set once, from the first sentence; also used for logging.
+                nonlocal language
+                if self.subject == "kiswahili" or detect_language(first) == "sw":
+                    language = "sw"
+                return language
+
+            async def sentences():
+                buffer = tts.SentenceBuffer()
+                first = True
+                async for piece in self.pieces_of(streamed):
+                    for s in buffer.add(piece):
+                        if first:
+                            first = False
+                            timing["first_text"] = time.monotonic()
+                            await self.answer_started(streamed, s, choose_language(s))
+                        yield s
+                for s in buffer.flush():
+                    if first:
+                        first = False
+                        timing["first_text"] = time.monotonic()
+                        await self.answer_started(streamed, s, choose_language(s))
+                    yield s
+
+            spoke = True
+            self.first_audio_at = None
+            await self.speak_from(sentences(), choose_language)
+
+            answer = streamed.text.strip()
+            reply = Reply(text=answer, model=streamed.model, strand_id=streamed.strand_id)
+            if reply.model != OFFLINE_MODEL and answer:
+                self.history = (self.history + history_entry(question, reply))[-2 * HISTORY_TURNS:]
+            latency_ms = int(((timing["first_text"] or time.monotonic()) - started) * 1000)
             strand_id = reply.strand_id or extract_strand(answer)
+            print(f"Buddy timing: device {self.device['device_id']}: speech to text "
+                  f"{int((heard_at - started) * 1000)} ms, first sentence written "
+                  f"{int(((timing['first_text'] or heard_at) - heard_at) * 1000)} ms later "
+                  f"({reply.model}), first audio sent "
+                  f"{int(((self.first_audio_at or heard_at) - started) * 1000)} ms after the "
+                  f"learner stopped talking")
 
             job = asyncio.create_task(asyncio.to_thread(
                 log_interaction,
@@ -732,11 +842,6 @@ class VoiceSession:
             ))
             self.background.add(job)
             job.add_done_callback(self.background.discard)
-
-            spoke = True
-            if self.screens:
-                await self.send_json(screens.answer(self.subject, strand_id, answer, language))
-            await self.speak(answer, language)
 
         except asyncio.CancelledError:
             raise

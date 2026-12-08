@@ -130,3 +130,92 @@ def test_history_entry_keeps_the_topic_tag():
     entry = ai.history_entry("What is a mixture?", ai.Reply(text="Mixed.", model="m", strand_id="2.1"))
     assert entry[1] == {"role": "assistant", "content": "[2.1] Mixed."}
     assert ai.history_entry("Hi", ai.Reply(text="Hello.", model="m"))[1]["content"] == "Hello."
+
+
+# ---------------------------------------------------------------- streaming
+
+class StreamClient:
+    """Streams `pieces`; raises `error` before the first piece, or after
+    `fail_after` pieces."""
+
+    def __init__(self, pieces=(), error=None, fail_after=None):
+        self.pieces, self.error, self.fail_after = list(pieces), error, fail_after
+        self.calls, self.kwargs = 0, None
+        self.chat = types.SimpleNamespace(completions=types.SimpleNamespace(create=self.create))
+
+    def create(self, **kwargs):
+        self.calls += 1
+        self.kwargs = kwargs
+        if self.error and self.fail_after is None:
+            raise self.error
+        return self._stream()
+
+    def _stream(self):
+        for i, piece in enumerate(self.pieces):
+            if self.fail_after is not None and i == self.fail_after:
+                raise self.error
+            delta = types.SimpleNamespace(content=piece)
+            yield types.SimpleNamespace(choices=[types.SimpleNamespace(delta=delta)])
+
+
+def test_stream_fails_over_before_the_first_word(monkeypatch):
+    a, b = StreamClient(error=TimeoutError()), StreamClient(["Hel", "lo."])
+    use(monkeypatch, a, b)
+    assert list(llm.chat_stream([], 10)) == [("m1", "Hel"), ("m1", "lo.")]
+    assert b.kwargs["stream"] is True
+
+
+def test_stream_keeps_half_an_answer_rather_than_restarting(monkeypatch):
+    a = StreamClient(["Mixed, ", "but"], error=ConnectionError(), fail_after=1)
+    b = StreamClient(["backup"])
+    use(monkeypatch, a, b)
+    assert list(llm.chat_stream([], 10)) == [("m0", "Mixed, ")]
+    assert b.calls == 0
+
+
+def test_stream_tries_the_device_model_first_and_raises_when_all_fail(monkeypatch):
+    use(monkeypatch, StreamClient(["deepseek"]))
+    fast = llm.Provider(name="openai/gpt-oss-120b", model="openai/gpt-oss-120b",
+                        client=StreamClient(["fast"]))
+    assert list(llm.chat_stream([], 10, first=fast)) == [("openai/gpt-oss-120b", "fast")]
+    assert fast.client.kwargs["extra_body"]["reasoning_effort"] == "low"
+    use(monkeypatch, StreamClient(error=TimeoutError()))
+    with pytest.raises(llm.AllProvidersFailed):
+        list(llm.chat_stream([], 10))
+
+
+@pytest.mark.parametrize("pieces, text, tag", [
+    (["[2", ".1] Mixed, ", "but not joined."], "Mixed, but not joined.", "2.1"),
+    (["[none] Hello", " there."], "Hello there.", None),
+    (["No tag", " here."], "No tag here.", None),
+    (["[2.1]"], "", "2.1"),
+])
+def test_streamed_answer_removes_the_topic_tag(pieces, text, tag):
+    answer = ai.StreamedAnswer((("m", p) for p in pieces), lambda: "offline")
+    assert "".join(answer) == text
+    assert answer.text == text and answer.strand_id == tag and answer.model == "m"
+
+
+def test_streamed_answer_falls_back_to_notes():
+    def failing():
+        raise llm.AllProvidersFailed("all down")
+        yield  # pragma: no cover
+
+    answer = ai.StreamedAnswer(failing(), lambda: "From my notes.")
+    assert list(answer) == ["From my notes."] and answer.model == ai.OFFLINE_MODEL
+
+
+def test_stream_answer_builds_device_messages(monkeypatch):
+    seen = {}
+
+    def fake_stream(messages, max_tokens, first=None):
+        seen.update(messages=messages, max_tokens=max_tokens)
+        yield "m", "[2.1] Mixed."
+
+    monkeypatch.setattr(llm, "chat_stream", fake_stream)
+    answer = ai.stream_answer("Why?", "science", "Recently: Fractions.",
+                              [{"role": "user", "content": "x"}] * 20)
+    assert list(answer) == ["Mixed."]
+    assert "BUDDY DEVICE" in seen["messages"][0]["content"]
+    assert "Recently: Fractions." in seen["messages"][0]["content"]
+    assert len(seen["messages"]) == 2 + 2 * ai.HISTORY_TURNS and seen["max_tokens"] == 220

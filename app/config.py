@@ -25,6 +25,11 @@ LLM_MODEL = os.getenv("LLM_MODEL", "deepseek-flash")
 # comma-separated `base_url|model|KEY_ENV_NAME` entries, e.g.
 # https://api.groq.com/openai/v1|openai/gpt-oss-20b|GROQ_API_KEY
 LLM_FALLBACKS = os.getenv("LLM_FALLBACKS", "")
+
+# Optional fast model tried first for answers on the Buddy device, in the same
+# `base_url|model|KEY_ENV_NAME` form, e.g.
+# https://api.groq.com/openai/v1|openai/gpt-oss-120b|GROQ_API_KEY
+DEVICE_LLM = os.getenv("DEVICE_LLM", "")
 LLM_TIMEOUT_S = float(os.getenv("LLM_TIMEOUT_S", "12"))
 # How long a provider that just failed is skipped before being tried again.
 LLM_COOLDOWN_S = float(os.getenv("LLM_COOLDOWN_S", "60"))

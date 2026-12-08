@@ -294,11 +294,17 @@ def _tutor_session(monkeypatch, answers):
     s = _session(monkeypatch)
     calls = []
 
-    def fake_ask(question, subject, note, history, device):
-        calls.append({"question": question, "note": note, "history": list(history), "device": device})
-        return ai.Reply(text=answers[len(calls) - 1], model="test", strand_id="2.1")
+    def fake_stream(question, subject, note, history):
+        calls.append({"question": question, "note": note, "history": list(history)})
+        text = "[2.1] " + answers[len(calls) - 1]
+        pieces = ((("test", text[i:i + 5]) for i in range(0, len(text), 5)))
+        return ai.StreamedAnswer(pieces, lambda: "offline")
 
-    monkeypatch.setattr(firmware, "ask_ai_detailed", fake_ask)
+    async def fake_speak_from(sentences, language, display=None):
+        async for sentence in sentences:
+            s.spoken.append((sentence, language(sentence) if callable(language) else language))
+
+    monkeypatch.setattr(firmware, "stream_answer", fake_stream)
     monkeypatch.setattr(firmware.stt, "transcribe", lambda pcm: pcm.decode())
     monkeypatch.setattr(firmware, "log_interaction", lambda **kw: None)
 
@@ -306,6 +312,8 @@ def _tutor_session(monkeypatch, answers):
         return None
 
     s.prepare_picture = no_picture
+    s.speak_from = fake_speak_from
+    s.first_audio_at = None
     return s, calls
 
 
@@ -318,7 +326,7 @@ def test_follow_up_questions_see_the_conversation(monkeypatch):
         await s.handle_turn(b"Why can we separate them?")
 
     asyncio.run(run())
-    assert calls[0]["history"] == [] and calls[0]["device"] is True
+    assert calls[0]["history"] == []
     assert "Fractions" in calls[0]["note"]
     assert calls[1]["history"] == [
         {"role": "user", "content": "What is a mixture?"},
@@ -343,3 +351,41 @@ def test_signing_out_forgets_the_conversation(monkeypatch):
     s.history, s.learner_note = [{"role": "user", "content": "x"}], "note"
     asyncio.run(s.sign_out_turn("sign out"))
     assert s.history == [] and s.learner_note is None
+
+
+def test_streamed_answer_shows_its_screen_at_the_first_sentence(monkeypatch):
+    s, calls = _tutor_session(monkeypatch, ["Mixed, but not joined. Sand stays sand, so we can filter it out."])
+    s.screens = True
+    asyncio.run(s.handle_turn(b"What is a mixture?"))
+    shown = [m for m in _buddy(s) if m.get("screen") == "answer"]
+    assert len(shown) == 1
+    assert shown[0]["topic"]["title"] == "Mixtures" and shown[0]["key_idea"] == "Mixed, but not joined."
+    assert shown[0]["visual"] == {"animation": "mixture"}
+    assert [x[0] for x in s.spoken] == ["Mixed, but not joined.", "Sand stays sand, so we can filter it out."]
+
+
+def test_speak_from_plays_sentences_in_order(monkeypatch):
+    s = _session(monkeypatch)
+    s.first_audio_at, s.play_end = None, None
+    audio = []
+
+    async def synth(text, language):
+        await asyncio.sleep(0.05 if text == "First one." else 0)  # finishes last
+        return text.encode()
+
+    async def send_audio(packet):
+        audio.append(packet)
+
+    monkeypatch.setattr(firmware.tts, "synthesize", synth)
+    monkeypatch.setattr(firmware, "encode_opus", lambda pcm: [pcm])
+    s.send_audio = send_audio
+
+    async def sentences():
+        yield "First one."
+        yield "Second one."
+
+    asyncio.run(firmware.VoiceSession.speak_from(s, sentences(), "en"))
+    assert audio == [b"First one.", b"Second one."]
+    tts_msgs = [m for m in s.sent if m.get("type") == "tts"]
+    assert [m["state"] for m in tts_msgs] == ["start", "sentence_start", "sentence_start", "stop"]
+    assert tts_msgs[2]["text"] == "First one. Second one."
