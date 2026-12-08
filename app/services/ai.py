@@ -154,22 +154,48 @@ SUBJECT_PROMPTS = {
 }
 
 
+# Added for the Buddy device: the learner hears the answer and sees it on a
+# 2.8-inch screen, one sentence at a time, and may ask follow-up questions.
+DEVICE_STYLE = """
+HOW TO ANSWER ON THE BUDDY DEVICE (these rules come before the length rules above):
+- Answer in 3 or 4 short sentences, about 60 words in total.
+- The first sentence is the key idea, in 10 words or fewer.
+- Then explain it simply, with one example from everyday life in Kenya.
+- End with one short question for the learner to think about.
+- No lists, headings or symbols that cannot be spoken.
+- Use the conversation so far: the learner may say "why?", "say it again" or
+  "the second one", meaning something you said before.
+- If asked who you are or what you can do, say you are Buddy, a study buddy for
+  Grade 7, who answers questions, quizzes them with hints and explains pictures.
+  Do not list the curriculum.
+"""
+
+# How many earlier questions and answers the tutor sees.
+HISTORY_TURNS = 4
+
+
 def ask_ai_detailed(question: str, subject: str = "science",
-                    context_note: str | None = None) -> Reply:
+                    context_note: str | None = None,
+                    history: list[dict] | None = None,
+                    device: bool = False) -> Reply:
     """Answers a question and says which model produced it and which
     sub-strand it taught. Never raises because a model is down: it falls back
     to Buddy's notes. `context_note` tells the tutor about the situation, e.g.
-    that a picture is being shown on the device's screen. Blocking."""
+    that a picture is being shown on the device's screen. `history` holds the
+    conversation so far as chat messages, oldest first; `device` asks for the
+    short answers the Buddy device shows. Blocking."""
     system_prompt = SUBJECT_PROMPTS.get(subject, SCIENCE_PROMPT_G7)
+    if device:
+        system_prompt += DEVICE_STYLE
     if context_note:
         system_prompt = f"{system_prompt}\nCONTEXT FOR THIS QUESTION: {context_note}\n"
+    earlier = (history or [])[-2 * HISTORY_TURNS:]
     try:
         reply = chat(
-            [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": question},
-            ],
-            max_tokens=350,
+            [{"role": "system", "content": system_prompt},
+             *earlier,
+             {"role": "user", "content": question}],
+            max_tokens=220 if device else 350,
         )
     except AllProvidersFailed as e:
         print(f"WARNING: all language models failed ({e}); answering from notes")
@@ -182,3 +208,11 @@ def ask_ai_detailed(question: str, subject: str = "science",
 
 def ask_ai(question: str, subject: str = "science", context_note: str | None = None) -> str:
     return ask_ai_detailed(question, subject, context_note).text
+
+
+def history_entry(question: str, reply: Reply) -> list[dict]:
+    """One question and answer, as chat messages for `history`. The answer keeps
+    its topic tag, so the model goes on tagging its answers."""
+    tag = f"[{reply.strand_id}] " if reply.strand_id else ""
+    return [{"role": "user", "content": question},
+            {"role": "assistant", "content": tag + reply.text}]

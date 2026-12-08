@@ -106,3 +106,27 @@ def test_kiswahili_outage_message_is_in_kiswahili(monkeypatch):
 def test_picture_request_is_skipped_when_models_are_down(monkeypatch):
     use(monkeypatch, FakeClient(error=RuntimeError()))
     assert images.extract_picture_query("Show me a picture of the heart") is None
+
+
+def test_device_answers_are_short_and_see_the_conversation(monkeypatch):
+    seen = {}
+
+    def fake_chat(messages, max_tokens=None, json_mode=False):
+        seen["messages"], seen["max_tokens"] = messages, max_tokens
+        return llm.Reply(text="[2.1] Mixed, but not joined.", model="m")
+
+    monkeypatch.setattr(ai, "chat", fake_chat)
+    history = [{"role": "user", "content": f"q{i}"} for i in range(12)]
+    reply = ai.ask_ai_detailed("Why?", "science", None, history, device=True)
+    assert reply.strand_id == "2.1" and seen["max_tokens"] == 220
+    assert "BUDDY DEVICE" in seen["messages"][0]["content"]
+    assert len(seen["messages"]) == 1 + 2 * ai.HISTORY_TURNS + 1
+    assert seen["messages"][-1] == {"role": "user", "content": "Why?"}
+    ai.ask_ai_detailed("What is a mixture?", "science")
+    assert "BUDDY DEVICE" not in seen["messages"][0]["content"] and len(seen["messages"]) == 2
+
+
+def test_history_entry_keeps_the_topic_tag():
+    entry = ai.history_entry("What is a mixture?", ai.Reply(text="Mixed.", model="m", strand_id="2.1"))
+    assert entry[1] == {"role": "assistant", "content": "[2.1] Mixed."}
+    assert ai.history_entry("Hi", ai.Reply(text="Hello.", model="m"))[1]["content"] == "Hello."

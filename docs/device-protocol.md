@@ -85,7 +85,8 @@ Answer to a question:
   "type": "buddy", "event": "show", "screen": "answer",
   "subject": "science",
   "topic": {"id": "2.1", "title": "Mixtures"},
-  "title": "A mixture",
+  "title": "Mixtures",
+  "key_idea": "Mixed, but not joined.",
   "text": "Mixed, but not joined. We can separate them again.",
   "visual": {"animation": "mixture"}
 }
@@ -94,6 +95,8 @@ Answer to a question:
 - `title` is short and `text` is one or two sentences. Buddy speaks the
   full answer.
 - `title` is the topic's name, or `null` when the answer has no topic.
+- `key_idea` is the answer's first sentence, to show large. Answers for the
+  device are short (3 or 4 sentences) and open with the key idea.
 - `visual` is one of:
   - `{"animation": "<id>"}`, a scene built into the firmware;
   - `{"image": "<url>"}`, a PNG to download, sized for the screen;
@@ -186,3 +189,11 @@ never stored.
 The device includes `"buddy_protocol": 2` in its `hello`. The server sends
 `buddy` messages only to devices that declare version 2 or higher, so
 devices running older firmware are not affected.
+
+## 7. Conversation memory
+
+Within one connection the server remembers the last four questions and
+answers, so follow-ups such as "why?" or "say that again" work. The memory is
+cleared when a learner signs in or out. For a signed-in learner the tutor also
+knows the topics they practised most recently. Keeping the connection open
+between questions keeps the memory and avoids reconnecting.

@@ -52,6 +52,7 @@ def _session(monkeypatch, protocol=2):
     s.learner = s.consent = s.db_session = None
     s.awaiting_code, s.turns, s.db_session_started = False, 0, 0
     s.background, s.turn, s.listening, s.screens = set(), None, False, False
+    s.history, s.learner_note, s.setup_task, s.connected_at = [], None, None, 0
     s.decoder = None
     s.session_id = "sess-1"
     s.sent, s.spoken = [], []
@@ -265,3 +266,80 @@ def test_guest_settings_are_not_saved(monkeypatch):
     monkeypatch.setattr(learners, "supabase", db)
     _settle(s, {"event": "tour_done"}, {"event": "prefs", "prefs": {"accent": "rose"}})
     assert db.writes("users", "update") == []
+
+
+# ---------------------------------------------------------------- answers for the device
+
+def test_key_idea_is_the_first_sentence():
+    assert screens.key_idea("Mixed, but not joined. Sand stays sand.") == "Mixed, but not joined."
+    assert screens.answer("science", "2.1", "Mixed, but not joined. More.")["key_idea"] == "Mixed, but not joined."
+    assert len(screens.key_idea("word " * 40)) <= 70
+
+
+def test_hello_is_answered_before_the_database_is_ready(monkeypatch):
+    s = _session(monkeypatch)
+
+    async def run():
+        never = asyncio.get_running_loop().create_future()
+        s.setup_task = asyncio.ensure_future(never)
+        await asyncio.wait_for(s.on_text(json.dumps({"type": "hello"})), 1)
+        s.setup_task.cancel()
+
+    asyncio.run(run())
+    assert s.sent[0]["type"] == "hello"
+
+
+def _tutor_session(monkeypatch, answers):
+    from services import ai
+    s = _session(monkeypatch)
+    calls = []
+
+    def fake_ask(question, subject, note, history, device):
+        calls.append({"question": question, "note": note, "history": list(history), "device": device})
+        return ai.Reply(text=answers[len(calls) - 1], model="test", strand_id="2.1")
+
+    monkeypatch.setattr(firmware, "ask_ai_detailed", fake_ask)
+    monkeypatch.setattr(firmware.stt, "transcribe", lambda pcm: pcm.decode())
+    monkeypatch.setattr(firmware, "log_interaction", lambda **kw: None)
+
+    async def no_picture(question):
+        return None
+
+    s.prepare_picture = no_picture
+    return s, calls
+
+
+def test_follow_up_questions_see_the_conversation(monkeypatch):
+    s, calls = _tutor_session(monkeypatch, ["Mixed, but not joined.", "Because they keep their own properties."])
+    s.learner_note = "This learner recently practised: Fractions (getting there)."
+
+    async def run():
+        await s.handle_turn(b"What is a mixture?")
+        await s.handle_turn(b"Why can we separate them?")
+
+    asyncio.run(run())
+    assert calls[0]["history"] == [] and calls[0]["device"] is True
+    assert "Fractions" in calls[0]["note"]
+    assert calls[1]["history"] == [
+        {"role": "user", "content": "What is a mixture?"},
+        {"role": "assistant", "content": "[2.1] Mixed, but not joined."},
+    ]
+
+
+def test_memory_keeps_the_last_four_exchanges(monkeypatch):
+    s, calls = _tutor_session(monkeypatch, [f"Answer {i}." for i in range(6)])
+
+    async def run():
+        for i in range(6):
+            await s.handle_turn(f"Question {i}".encode())
+
+    asyncio.run(run())
+    assert len(s.history) == 8 and s.history[0]["content"] == "Question 2"
+
+
+def test_signing_out_forgets_the_conversation(monkeypatch):
+    s = _session(monkeypatch)
+    s.learner = dict(WANJIRU)
+    s.history, s.learner_note = [{"role": "user", "content": "x"}], "note"
+    asyncio.run(s.sign_out_turn("sign out"))
+    assert s.history == [] and s.learner_note is None
