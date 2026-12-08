@@ -93,6 +93,13 @@ def short_text(text: str, limit: int = 160) -> str:
     return out
 
 
+def key_idea(text: str, limit: int = 70) -> str:
+    """The answer's first sentence, shown large; the device answers are asked
+    to open with the key idea in a few words."""
+    first = _SENTENCE_END.split(" ".join(text.split()), 1)[0]
+    return short_text(first, limit)
+
+
 def topic(subject: str, strand_id: str | None, language: str = "en",
           grade: int = 7) -> dict | None:
     """The sub-strand an answer belongs to, from the curriculum map."""
@@ -120,6 +127,7 @@ def answer(subject: str, strand_id: str | None, text: str, language: str = "en")
         "type": "buddy", "event": "show", "screen": "answer",
         "subject": subject, "topic": about,
         "title": about["title"] if about else None,
+        "key_idea": key_idea(text),
         "text": short_text(text),
         "visual": visual(subject, strand_id),
     }

@@ -186,6 +186,8 @@ def test_device_practice_by_voice(monkeypatch):
     session.device, session.subject, session.practice = DEVICE, "maths", None
     session.learner = session.consent = session.db_session = None
     session.screens = False
+    session.history, session.learner_note, session.setup_task = [], None, None
+    session.connected_at = 0
     session.background = set()
     spoken, logged = [], []
 

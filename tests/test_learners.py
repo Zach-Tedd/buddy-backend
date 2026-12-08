@@ -134,6 +134,8 @@ def _voice(monkeypatch, users=(WANJIRU,), consents=(CONSENT,)):
     s.device, s.subject, s.practice = DEVICE, "maths", None
     s.learner = s.consent = s.db_session = None
     s.screens = False
+    s.history, s.learner_note, s.setup_task = [], None, None
+    s.connected_at = 0
     s.awaiting_code, s.turns, s.db_session_started = False, 0, 0
     s.background = set()
     s.spoken = []
@@ -185,3 +187,16 @@ def test_practice_api_with_a_learner_card(monkeypatch):
         assert logged[0]["student_id"] == "stu-1" and logged[0]["store_words"] is False
     finally:
         main.app.dependency_overrides.clear()
+
+
+def test_recent_topics_note(monkeypatch):
+    rows = [{"strand_title": "Fractions", "mastery_level": "approaching"},
+            {"strand_title": "Mixtures", "mastery_level": "exceeding"},
+            {"strand_title": None, "mastery_level": "meeting"}]
+    monkeypatch.setattr(sessions, "supabase", FakeSupabase(data={"student_progress": rows}))
+    note = sessions.recent_topics_note("stu-1")
+    assert "Fractions (getting there), Mixtures (very strong)" in note
+    monkeypatch.setattr(sessions, "supabase", FakeSupabase())
+    assert sessions.recent_topics_note("stu-1") is None
+    monkeypatch.setattr(sessions, "supabase", FakeSupabase(fail=True))
+    assert sessions.recent_topics_note("stu-1") is None

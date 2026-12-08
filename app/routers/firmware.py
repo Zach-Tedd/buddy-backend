@@ -31,7 +31,9 @@ from auth import (
 from config import DEFAULT_DEVICE_SUBJECT, DEVICE_TOKEN_SECRET, PUBLIC_BASE_URL
 from database import supabase
 from services import images, learners, practice, screens, sessions, stt, tts
-from services.ai import SUBJECT_PROMPTS, ask_ai_detailed
+from services.ai import (
+    HISTORY_TURNS, OFFLINE_MODEL, SUBJECT_PROMPTS, ask_ai_detailed, history_entry,
+)
 from services.audio import (
     FRAME_MS,
     SAMPLE_RATE,
@@ -211,6 +213,13 @@ class VoiceSession:
         self.turns = 0
         # Firmware that declares the Buddy protocol gets screen messages.
         self.screens = False
+        # The conversation so far (chat messages), so follow-ups make sense,
+        # and a note on what the signed-in learner practised recently.
+        self.history: list[dict] = []
+        self.learner_note: str | None = None
+        # Database setup runs alongside the device's hello, not before it.
+        self.setup_task: asyncio.Task | None = None
+        self.connected_at = time.monotonic()
 
     # -- sending --
 
@@ -294,13 +303,31 @@ class VoiceSession:
             int(time.monotonic() - self.db_session_started), self.turns,
         )
 
-    async def run(self):
+    async def setup(self):
+        """Database work for a new connection: the session row, and signing in
+        the learner of an individual device."""
         await self.open_db_session()
         # A device given to one learner signs them in automatically.
         learner, consent = await asyncio.to_thread(learners.learner_for_device, self.device)
         if learner:
             self.learner, self.consent = learner, consent
             await asyncio.to_thread(sessions.attach_student, self.db_session, learner["id"])
+            self.learner_note = await asyncio.to_thread(sessions.recent_topics_note, learner["id"])
+
+    async def ready(self):
+        """Waits for setup() before anything that needs the learner or the
+        session row. Setup failures are logged, not fatal."""
+        if self.setup_task is None:
+            return
+        try:
+            await self.setup_task
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:
+            print(f"Buddy firmware: session setup failed for device {self.device['device_id']}: {e!r}")
+
+    async def run(self):
+        self.setup_task = asyncio.create_task(self.setup())
         try:
             while not self.closing:
                 try:
@@ -324,6 +351,7 @@ class VoiceSession:
                 await self.ws.close()
             except Exception:
                 pass
+            await self.ready()
             await self.close_db_session()
 
     async def on_text(self, raw: str):
@@ -350,7 +378,11 @@ class VoiceSession:
                 },
             })
             self.screens = screens.is_supported(msg)
-            await self.send_state()
+            print(f"Buddy firmware: device {self.device['device_id']} answered "
+                  f"{int((time.monotonic() - self.connected_at) * 1000)} ms after connecting")
+            if self.screens:
+                await self.ready()
+                await self.send_state()
 
         elif kind == "listen":
             state = msg.get("state")
@@ -424,6 +456,7 @@ class VoiceSession:
 
     async def event_turn(self, job):
         try:
+            await self.ready()
             await job
         except asyncio.CancelledError:
             raise
@@ -608,7 +641,9 @@ class VoiceSession:
         self.practice = None
         await self.close_db_session()
         self.learner, self.consent = learner, consent
+        self.history = []
         await self.open_db_session()
+        self.learner_note = await asyncio.to_thread(sessions.recent_topics_note, learner["id"])
         if learner.get("preferred_language") in ("en", "sw"):
             language = learner["preferred_language"]
         await self.send_state()
@@ -621,6 +656,7 @@ class VoiceSession:
         self.practice = None
         await self.close_db_session()
         self.learner, self.consent = None, None
+        self.history, self.learner_note = [], None
         await self.open_db_session()
         await self.send_state()
         await self.speak(learners.message("signed_out", language, name=name), language)
@@ -631,6 +667,7 @@ class VoiceSession:
         language = "en"
         spoke = False
         try:
+            await self.ready()
             question = await asyncio.to_thread(stt.transcribe, pcm)
             if len(question) < 2:
                 return  # noise, not speech
@@ -665,8 +702,12 @@ class VoiceSession:
 
             await self.send_json({"type": "llm", "emotion": "thinking", "session_id": self.session_id})
             picture_note = await self.prepare_picture(question)
-            reply = await asyncio.to_thread(ask_ai_detailed, question, self.subject, picture_note)
+            note = " ".join(n for n in (picture_note, self.learner_note) if n) or None
+            reply = await asyncio.to_thread(
+                ask_ai_detailed, question, self.subject, note, self.history, True)
             answer = reply.text
+            if reply.model != OFFLINE_MODEL:
+                self.history = (self.history + history_entry(question, reply))[-2 * HISTORY_TURNS:]
             latency_ms = int((time.monotonic() - started) * 1000)
 
             if self.subject == "kiswahili" or detect_language(answer) == "sw":

@@ -109,3 +109,32 @@ def update_progress(student: dict, subject: str, grade: int, strand_id: str,
     except Exception as e:
         print(f"WARNING: could not update progress: {e}")
         return None
+
+
+_LEVEL_WORDS = {
+    "emerging": "just starting",
+    "approaching": "getting there",
+    "meeting": "doing well",
+    "exceeding": "very strong",
+}
+
+
+def recent_topics_note(student_id: str, limit: int = 3) -> str | None:
+    """A line for the tutor about what this learner practised recently, so it
+    can build on it across sessions. None when there is nothing yet or the
+    database can't be reached."""
+    try:
+        rows = (supabase.table("student_progress")
+                .select("strand_title, mastery_level")
+                .eq("student_id", student_id)
+                .order("last_interaction_at", desc=True)
+                .limit(limit).execute().data) or []
+    except Exception as e:
+        print(f"Buddy sessions: could not read recent topics: {e!r}")
+        return None
+    topics = [f"{r['strand_title']} ({_LEVEL_WORDS[r['mastery_level']]})"
+              for r in rows if r.get("strand_title") and r.get("mastery_level") in _LEVEL_WORDS]
+    if not topics:
+        return None
+    return "This learner recently practised: " + ", ".join(topics) + \
+        ". Connect to these topics when it helps, but answer what they ask."
